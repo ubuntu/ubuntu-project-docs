@@ -305,6 +305,7 @@ html_css_files = [
 # Adds custom JavaScript files, located under 'html_static_path'
 html_js_files = [
     "js/overwrite_links.js",
+    "js/rustc_substitution.js",
     "https://assets.ubuntu.com/v1/287a5e8f-bundle.js",
 ]
 

@@ -3,6 +3,10 @@
 
 How to update, package, and maintain versions of {pkg}`rustc` in Ubuntu.
 
+:::{note}
+The guides in this section use generic placeholders such as `<X.Y>`, `<X.Y.Z_old>`, and `<release>` in commands and examples. In a JavaScript-enabled browser, a **Fill in your values** panel at the top of each page lets you enter the versions, releases, and Launchpad details you're working with, and substitutes them throughout the page (including in copy buttons). Values are stored only in your browser and persist while you navigate between these pages; use the panel's *Reset* button to restore the original placeholders.
+:::
+
 ## Rust community
 
 The Rust programming language has a vibrant and thriving community,
