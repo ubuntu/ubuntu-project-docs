@@ -49,7 +49,7 @@ In absence of a physical smart card, this test can be performed by simulating on
 **Fingerprint authentication** - _If hardware supports it_
 
 1. Configure the user to enable fingerprint authentication from the user session ({menuselection}`Settings --> Users --> Fingerprint`).
-2. **Ubuntu 26.04 LTS and earlier**: On the login screen, ensure that it's possible to log in with a fingerprint.
+2. **Ubuntu 26.04 LTS and earlier** ([release note](https://documentation.ubuntu.com/release-notes/26.10/#you-can-no-longer-log-in-using-a-fingerprint)): On the login screen, ensure that it's possible to log in with a fingerprint.
 3. Once logged in, unlocking the screen should work with a fingerprint.
 
 
