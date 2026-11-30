@@ -11,7 +11,7 @@ While they should not be destructive by default (as they are designed to restore
 ```none
 sudo apt install softhsm2 pamtester openssl
 sudo apt-mark auto softhsm2 pamtester
-git clone https://salsa.debian.org/gnome-team/gdm gdm
+git clone https://salsa.debian.org/gnome-team/gdm -b ubuntu/$(lsb_release -cs) gdm
 ```
 
 Now in a SSH terminal (or a `tty`) run:
