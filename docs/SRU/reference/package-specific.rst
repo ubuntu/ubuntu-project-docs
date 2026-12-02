@@ -564,6 +564,12 @@ This stable release exception `has been
 approved <https://github.com/ubuntu/ubuntu-project-docs/pull/314>`__ by
 RobieBasak for the SRU team as of 2026-01-22.
 
+Golang
+~~~~~~
+
+The golang-X.Y source packages may be uploaded according to the procedure
+documented in :ref:`Golang-Updates <reference-exception-GolangUpdates>`.
+
 GRUB
 ~~~~
 
