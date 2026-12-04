@@ -5,5 +5,6 @@
 :hidden:
 
 ubuntu-development
+ubuntu-for-debian-developers
 dmb-knowledge-base
 ```
