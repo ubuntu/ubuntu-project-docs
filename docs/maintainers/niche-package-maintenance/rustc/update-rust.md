@@ -63,16 +63,28 @@ You're now ready to start work on the next Rust version. To begin, you must crea
 
 First, make sure you're on the previous version's branch:
 
-```none
-$ git fetch --all
-$ git checkout merge-<X.Y_old>
+<!-- TODO(Ruan): Run these and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git fetch --all
+git checkout merge-<X.Y_old>
 ```
 
 Create your new branch, then upload it to your personal Git repo:
 
-```none
-$ git checkout -b merge-<X.Y>
-$ git push <lpuser> merge-<X.Y>
+<!-- TODO(Ruan): Run these and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git checkout -b merge-<X.Y>
+git push <lpuser> merge-<X.Y>
 ```
 
 ### Getting the New Upstream Rust Source
@@ -88,8 +100,14 @@ The changelog version string is complicated. It's _strongly recommended_ to cons
 
 First, update the {term}`changelog` at `debian/changelog`, manually setting the version number:
 
-```none
-$ dch -v <X.Y.Z>+dfsg-0ubuntu1
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+dch -v <X.Y.Z>+dfsg-0ubuntu1
 ```
 
 You must also update the versioned package name in the changelog, i.e., `rustc-<X.Y_old>` -> `rustc-<X.Y>`
@@ -98,7 +116,7 @@ Finally, within the changelog entry, you must declare the new Rust version you'r
 
 Your new changelog entry should look similar to this:
 
-```none
+```text
 rustc-<X.Y> (<X.Y.Z>+dfsg-0ubuntu1) <release>; urgency=medium
 
   * New upstream version <X.Y.Z> (LP: #<lp_bug_number>)
@@ -148,14 +166,26 @@ This means that in the next step, _all_ vendored dependencies will be included i
 
 You are now free to restore `debian/copyright` to its original state, un-commenting the `vendor` line in `Files-Excluded`:
 
-```none
-$ git restore debian/copyright
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git restore debian/copyright
 ```
 
 Since this particular tarball contains all vendored dependencies and will therefore be different from the final tarball, it should be renamed with an `~old` suffix, like so:
 
-```none
-$ mv ../rustc-<X.Y>_<X.Y.Z>+dfsg{1,~old}.orig.tar.xz
+<!-- TODO(Ruan): Verify the brace-expansion trick works as written in a plain shell, and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+mv ../rustc-<X.Y>_<X.Y.Z>+dfsg{1,~old}.orig.tar.xz
 ```
 
 
@@ -170,15 +200,27 @@ At this point your _actual source code_ moves from `<X.Y.Z_old>` to `<X.Y.Z>`.
 
 We use the `experimental` branch to store the upstream releases. Normally, this would be where the Debian `experimental` branch is, but we can't use that because our Rust package is not downstream from Debian. Make sure you reset this branch beforehand, branching it off from your current Git branch:
 
-```none
-$ git branch -D experimental
-$ git branch experimental
+<!-- TODO(Ruan): Run these and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git branch -D experimental
+git branch experimental
 ```
 
 Now, we're ready to invoke `gbp`:
 
-```none
-$ gbp import-orig \
+<!-- TODO(Ruan): Run this and paste the real output (the gbp import-orig summary). -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+gbp import-orig \
     --no-symlink-orig \
     --no-pristine-tar \
     --upstream-branch=experimental \
@@ -190,9 +232,15 @@ Afterwards, you should now see two commits in your Git log stating that your ups
 
 To be able to return to this point just in case you make a mistake repacking the tarballs, create a branch here for safekeeping:
 
-```none
-$ git branch import-old-<X.Y>
-$ git push <lpuser> import-old-<X.Y>
+<!-- TODO(Ruan): Run these and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git branch import-old-<X.Y>
+git push <lpuser> import-old-<X.Y>
 ```
 
 (updating-rust-initial-patch-refresh)=
@@ -205,14 +253,26 @@ Now that the actual upstream source code has changed, many of the different patc
 
 To identify the next patch that fails to apply, try to push all the patches:
 
-```none
-$ quilt push -a
+<!-- TODO(Ruan): Run this and paste the real output (the point where quilt stops on the failing patch). -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+quilt push -a
 ```
 
 `quilt` will then stop applying patches right before the patch that fails to apply. You can then force-apply this patch, displaying the conflicts in a Git-style merge conflict format:
 
-```none
-$ quilt push -f --merge
+<!-- TODO(Ruan): Run this and paste the real output (the list of failed patch components). -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+quilt push -f --merge
 ```
 
 The response you get from this command will list all of the patch components which failed to apply.
@@ -260,10 +320,24 @@ In addition to the standard orig tarball containing all the upstream code, the R
 
 [`cargo-vendor-filterer`](https://crates.io/crates/cargo-vendor-filterer/) is used to generate a pruned vendor directory. It's recommended to download the `rustup` snap, use `rustup` to download the toolchain matching your target version, then install `cargo-vendor-filterer` for that Rust installation:
 
-```none
-# snap install rustup
-$ rustup install <X.Y.Z>
-$ cargo +<X.Y.Z> install cargo-vendor-filterer
+<!-- TODO(Ruan): Run these and paste the real output. The `snap install` runs as root; the rest run as your user. -->
+```{terminal}
+:copy:
+:dir: ~
+:user: root
+:host: ubuntu
+
+snap install rustup
+```
+
+```{terminal}
+:copy:
+:dir: ~
+:user: dev
+:host: ubuntu
+
+rustup install <X.Y.Z>
+cargo +<X.Y.Z> install cargo-vendor-filterer
 ```
 
 Make sure that `~/.cargo/bin` is in your `$PATH`, otherwise you won't be able to run `cargo-vendor-filterer`.
@@ -274,8 +348,14 @@ Vendor tarball rule
 
 After that, call the `vendor-tarball` rule in `debian/rules`. This uses `cargo-vendor-filterer` to generate a vendor directory that _only_ contains the dependencies required by supported Ubuntu targets. It then repacks this directory into the `vendor` tarball component. Make sure you point it to your installed Rust toolchain via `RUST_BOOTSTRAP_DIR`:
 
-```none
-$ RUST_BOOTSTRAP_DIR=~/.rustup/toolchains/<X.Y.Z>-x86_64-unknown-linux-gnu \
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+RUST_BOOTSTRAP_DIR=~/.rustup/toolchains/<X.Y.Z>-x86_64-unknown-linux-gnu \
     debian/rules vendor-tarball
 ```
 
@@ -287,7 +367,7 @@ Unlike C, Rust doesn't have a stable ABI, meaning that dependencies (generally) 
 
 This is relevant because while we must vendor Rust dependencies, we _don't_ have to vendor the C libraries included within some vendored crates. This can be seen in the `Files-Excluded` field of `debian/copyright`:
 
-```none
+```text
 Files-Excluded:
  ...
 # Embedded C libraries
@@ -300,7 +380,7 @@ Files-Excluded:
 
 Subdirectories _within_ vendored crates are being pruned from the orig tarball. They are replaced by the _system_ C libraries, thoughtfully provided in the Ubuntu archive. Considering the exclusion of `vendor/libgit2-sys-*/libgit2` above, we can consult `debian/control`:
 
-```none
+```text
 Build-Depends:
  ...
  libgit2-dev (>= 1.9.0~~),
@@ -315,8 +395,14 @@ These two changes form the basis of removing vendored C dependencies.
 
 Search for C source files within your newly-pruned `vendor` tarball:
 
-```none
-$ tar -tJf ../rustc-<X.Y>_<X.Y.Z>+dfsg.orig-vendor.tar.xz | grep '\.c$'
+<!-- TODO(Ruan): Run this and paste a short excerpt of the real output (a few matching .c paths). -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+tar -tJf ../rustc-<X.Y>_<X.Y.Z>+dfsg.orig-vendor.tar.xz | grep '\.c$'
 ```
 
 :::{note}
@@ -419,14 +505,26 @@ Now update the orig tarball and unpacked source tree to match your pruned files.
 
 2. Generate a new orig tarball without the `vendor` directory (because the vendor tarball component provides that directory):
 
-   ```none
-   $ uscan --download-version <X.Y.Z> -v 2>&1 | tee <path_to_log_output>
+   <!-- TODO(Ruan): Run this and paste a short excerpt of the real output. -->
+   ```{terminal}
+   :copy:
+   :dir: ~/rustc/rustc
+   :user: dev
+   :host: ubuntu
+
+   uscan --download-version <X.Y.Z> -v 2>&1 | tee <path_to_log_output>
    ```
 
 3. This is the version you will be using for the final package upload. Therefore, rename it to the standard orig tarball format:
 
-   ```none
-   $ mv ../rustc-<X.Y>_<X.Y.Z>+dfsg{1,}.orig.tar.xz
+   <!-- TODO(Ruan): Verify the brace-expansion trick works as written, and paste the real output. -->
+   ```{terminal}
+   :copy:
+   :dir: ~/rustc/rustc
+   :user: dev
+   :host: ubuntu
+
+   mv ../rustc-<X.Y>_<X.Y.Z>+dfsg{1,}.orig.tar.xz
    ```
 
 
@@ -436,52 +534,84 @@ To keep the Git tree clean, rebase all your changes on top of the newly-pruned o
 
 1. Make a backup just to be safe:
 
-   ```none
-   $ git branch backup
+   ```{terminal}
+   :copy:
+   :dir: ~/rustc/rustc
+   :user: dev
+   :host: ubuntu
+
+   git branch backup
    ```
 
 2. Return to the previous Rust version and create a new branch to import the updated tarballs:
 
-   ```none
-   $ git checkout merge-<X.Y_old>
-   $ git checkout -b import-new-<X.Y>
+   ```{terminal}
+   :copy:
+   :dir: ~/rustc/rustc
+   :user: dev
+   :host: ubuntu
+
+   git checkout merge-<X.Y_old>
+   git checkout -b import-new-<X.Y>
    ```
 
 3. The version string in `debian/changelog` must match the names of the generated tarballs. Consult `git log merge-<X.Y>` and cherry-pick the commit where you added the changelog entry for `<X.Y>`:
 
-   ```none
-   $ git cherry-pick <commit_where_new_changelog_entry_was_added>
+   ```{terminal}
+   :copy:
+   :dir: ~/rustc/rustc
+   :user: dev
+   :host: ubuntu
+
+   git cherry-pick <commit_where_new_changelog_entry_was_added>
    ```
 
 4. Recreate the `experimental` branch:
 
-   ```none
-   $ git branch -D experimental
-   $ git branch experimental
+   ```{terminal}
+   :copy:
+   :dir: ~/rustc/rustc
+   :user: dev
+   :host: ubuntu
+
+   git branch -D experimental
+   git branch experimental
    ```
 
 5. Merge our newly-pruned tarballs onto the previous Rust version's source cleanly. Note the added `component` argument pointing `gbp` to the vendor tarball component:
 
-    ```none
-    $ gbp import-orig \
-        --no-symlink-orig \
-        --no-pristine-tar \
-        --upstream-branch=experimental \
-        --debian-branch=import-new-<X.Y> \
-        --component=vendor \
-        ../rustc-<X.Y>_<X.Y.Z>+dfsg.orig.tar.xz
-    ```
+   <!-- TODO(Ruan): Run this and paste the real output (the gbp import-orig summary). -->
+   ```{terminal}
+   :copy:
+   :dir: ~/rustc/rustc
+   :user: dev
+   :host: ubuntu
+
+   gbp import-orig \
+       --no-symlink-orig \
+       --no-pristine-tar \
+       --upstream-branch=experimental \
+       --debian-branch=import-new-<X.Y> \
+       --component=vendor \
+       ../rustc-<X.Y>_<X.Y.Z>+dfsg.orig.tar.xz
+   ```
 
 6. Finally, switch back to your actual branch and rebase:
 
-   ```none
-   $ git checkout merge-<X.Y>
-   $ git rebase -i import-new-<X.Y>
+   <!-- TODO(Ruan): Run these and paste the real output. -->
+   ```{terminal}
+   :copy:
+   :dir: ~/rustc/rustc
+   :user: dev
+   :host: ubuntu
+
+   git checkout merge-<X.Y>
+   git rebase -i import-new-<X.Y>
    ```
 
    When consulting the list of Git rebase commands, don't forget to drop the commit in which you imported the old version of the tarball. Example for `rustc-1.91`:
 
-   ```none
+   ```text
    drop 0759faf6707 New upstream version 1.91.1+dfsg~old
    pick 85d8e6af63d Refresh d-0000-ignore-removed-submodules.patch
    pick f31152ca1b9 Refresh d-0010-cargo-remove-vendored-c-crates.patch
@@ -495,8 +625,14 @@ To keep the Git tree clean, rebase all your changes on top of the newly-pruned o
 
 To ensure that things were correctly pruned, look at the list of vendored Windows crates:
 
-```none
-$ ls -1 vendor | grep 'windows'
+<!-- TODO(Ruan): Run this and paste the real output (a few crate names). -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+ls -1 vendor | grep 'windows'
 ```
 
 You should see a list of windows-related crates. This may seem counter-intuitive — shouldn't these crates have been pruned from the `vendor/` directory?
@@ -505,8 +641,15 @@ In actuality, these crates _have_ been pruned. `cargo-vendor-filterer` replaces 
 
 To verify that unwanted crates have been pruned properly, spot-check a few of the Windows crates inside `vendor/`. They should have an empty `lib.rs` and have a structure like this:
 
-```none
-$ tree vendor/windows_x86_64_msvc-0.53.0
+<!-- TODO(Ruan): Run this against a real pruned crate and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+tree vendor/windows_x86_64_msvc-0.53.0
+
 vendor/windows_x86_64_msvc-0.53.0
 ├── Cargo.toml
 └── src
@@ -522,8 +665,14 @@ Certain {term}`control files <control file>`, such as `debian/control` and `debi
 
 `update-version`, in `debian/rules`, updates all relevant control files automatically. In order to run it, it must be given an up-to-date Rust toolchain via `RUST_BOOTSTRAP_DIR`:
 
-```none
-$ RUST_BOOTSTRAP_DIR=~/.rustup/toolchains/<X.Y.Z>-x86_64-unknown-linux-gnu \
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+RUST_BOOTSTRAP_DIR=~/.rustup/toolchains/<X.Y.Z>-x86_64-unknown-linux-gnu \
     debian/rules update-version
 ```
 
@@ -543,9 +692,15 @@ Inside of `debian/control`, there's a special field called `XS-Vendored-Sources-
 
 The {lpsrc}`dh-cargo` package contains a script for automatically generating this line. Push all your patches, then run the script:
 
-```none
-$ quilt push -a
-$ CARGO_VENDOR_DIR=vendor/ /usr/share/cargo/bin/dh-cargo-vendored-sources
+<!-- TODO(Ruan): Run these and paste the real output (especially the generated XS-Vendored-Sources-Rust line — a truncated version is fine). -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+quilt push -a
+CARGO_VENDOR_DIR=vendor/ /usr/share/cargo/bin/dh-cargo-vendored-sources
 ```
 
 Replace the existing `XS-Vendored-Sources-Rust` field in `debian/control` with this new expected value.
@@ -567,8 +722,14 @@ If you're running a pre-versioned Rust Ubuntu release, there's a chance the `car
 
 To prevent packaging tools from complaining that the stubbed crates are missing copyright stanzas, run `debian/add-vendored-copyright-overrides` to automatically update `debian/source/lintian-overrides`:
 
-```none
-$ debian/add-vendored-copyright-overrides
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+debian/add-vendored-copyright-overrides
 ```
 
 
@@ -585,9 +746,15 @@ All the new `vendor` files must be added to `debian/copyright`. In the following
 (updating-rust-lintian-command)=
 ##### Run the Lintian command
 
-```none
-$ dpkg-buildpackage -S -I -i -nc -d -sa
-$ lintian -i -I -E --pedantic | tee <lintian_results_path>
+<!-- TODO(Ruan): Run these and paste the real output (or a representative excerpt). -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+dpkg-buildpackage -S -I -i -nc -d -sa
+lintian -i -I -E --pedantic | tee <lintian_results_path>
 ```
 
 
@@ -597,8 +764,14 @@ Some of the crate stubs are covered by `debian/copyright` stanzas because of glo
 
 Get a list of these unnecessary overrides:
 
-```none
-$ grep 'mismatched-override file-without-copyright-information' <lintian_results_path>
+<!-- TODO(Ruan): Run this and paste a few lines of the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+grep 'mismatched-override file-without-copyright-information' <lintian_results_path>
 ```
 
 All of these overrides can be removed from `debian/source/lintian-overrides`. After removing the overrides, clean up old build artifacts, rebuild the source package, and re-run Lintian, like you did in the {ref}`updating-rust-lintian-command` step.
@@ -610,14 +783,26 @@ Getting the missing copyright stanzas is tedious. The `debian/lintian-to-copyrig
 
 Pipe the output from your call to Lintian to the script:
 
-```none
-$ cat <lintian_results_path> | debian/lintian-to-copyright.sh
+<!-- TODO(Ruan): Run this and paste a short excerpt of the real output (a generated copyright stanza). -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+cat <lintian_results_path> | debian/lintian-to-copyright.sh
 ```
 
 You may need to fill in some fields manually. To find the start date of a GitHub repo, use the GitHub API. For example:
 
-```none
-$ curl -s https://api.github.com/repos/<owner>/<repo> | jq '.created_at'
+<!-- TODO(Ruan): Run this with a real owner/repo and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~
+:user: dev
+:host: ubuntu
+
+curl -s https://api.github.com/repos/<owner>/<repo> | jq '.created_at'
 ```
 
 Keep things clean by adding the new `d/copyright` stanzas alphabetically. It makes things a lot easier in the long run.
@@ -633,7 +818,7 @@ Keep things clean by adding the new `d/copyright` stanzas alphabetically. It mak
 
 When building the compiler, you may see an error like the following:
 
-```none
+```text
 error[E0432]: unresolved import `foo::Bar`
   --> /<<PKGBUILDDIR>>/vendor/baz-1.0.4/src/quux.rs:16:5
    |
@@ -710,16 +895,27 @@ Packages in the `big_packages` list use `m1.large`. Therefore, we'll make one te
 
 In a convenient place, e.g. `~/test_beds`, create the default test bed using {manpage}`autopkgtest-buildvm-ubuntu-cloud(1)` and rename it accordingly:
 
-```none
-$ autopkgtest-buildvm-ubuntu-cloud -v -r <release>
-$ mv autopkgtest-<release>-<arch>.img autopkgtest-<release>-<arch>-default.img
+<!-- TODO(Ruan): Run these from a real ~/test_beds and paste the real output. Verify the :dir: matches where you actually keep the test beds. -->
+```{terminal}
+:copy:
+:dir: ~/test_beds
+:user: dev
+:host: ubuntu
+
+autopkgtest-buildvm-ubuntu-cloud -v -r <release>
+mv autopkgtest-<release>-<arch>.img autopkgtest-<release>-<arch>-default.img
 ```
 
 Then, in the same place, create a `big_packages` test bed:
 
-```none
-$ autopkgtest-buildvm-ubuntu-cloud -s 100G --ram-size=8192 --cpus=4 -v -r <release>
-$ mv autopkgtest-<release>-<arch>.img autopkgtest-<release>-<arch>-big.img
+```{terminal}
+:copy:
+:dir: ~/test_beds
+:user: dev
+:host: ubuntu
+
+autopkgtest-buildvm-ubuntu-cloud -s 100G --ram-size=8192 --cpus=4 -v -r <release>
+mv autopkgtest-<release>-<arch>.img autopkgtest-<release>-<arch>-big.img
 ```
 
 #### Verifying the necessity of big_packages
@@ -730,8 +926,14 @@ First, run the autopkgtests locally using the default test bed to check if the d
 The `--log-file` option is picky. It doesn't do bash path expansions and the log file needs to exist already.
 :::
 
-```none
-$ autopkgtest rustc-<X.Y> \
+<!-- TODO(Ruan): Run this and paste the real output (a short excerpt, e.g. the final pass/fail summary). The :dir: is where the log file path is relative to — verify it. -->
+```{terminal}
+:copy:
+:dir: ~/test_beds
+:user: dev
+:host: ubuntu
+
+autopkgtest rustc-<X.Y> \
     --apt-upgrade \
     --shell-fail \
     --add-apt-source=ppa:<lpuser>/rustc-<X.Y>-merge \
@@ -745,15 +947,20 @@ $ autopkgtest rustc-<X.Y> \
 
 If the autopkgtests pass, then you are ready to [run the autopkgtests for real](updating-rust-running-the-actual-ppa-autopkgtests). No further action is necessary. Otherwise, consult the log for something like the following:
 
-```none
+```text
 Did not run successfully: signal: 9 (SIGKILL)
 rustc exited with signal: 9 (SIGKILL)
 ```
 
 If you see this, then the default autopkgtest resources are insufficient. To verify that adding your package to `big_packages` will fix the problem, you must now try the autopkgtests again using the big testbed you [set up earlier](updating-rust-creating-local-test-beds):
 
-```none
-$ autopkgtest rustc-<X.Y> \
+```{terminal}
+:copy:
+:dir: ~/test_beds
+:user: dev
+:host: ubuntu
+
+autopkgtest rustc-<X.Y> \
     --apt-upgrade \
     --shell-fail \
     --add-apt-source=ppa:<lpuser>/rustc-<X.Y>-merge \

@@ -58,14 +58,26 @@ Essentially, since the Git history of `rustc-<X.Y>` was wiped when it was upload
 
 Build the source package for both the new and old versions:
 
-```none
-$ dpkg-buildpackage -S -I -i -nc -d -sa
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+dpkg-buildpackage -S -I -i -nc -d -sa
 ```
 
 After that, use `debdiff` to generate a diff between the two `.dsc`s. Redirect the output to an easily-accessible place:
 
-```none
-$ debdiff <old_dsc> <new_dsc> > 1-<new_full_version_number>.debdiff
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+debdiff <old_dsc> <new_dsc> > 1-<new_full_version_number>.debdiff
 ```
 
 ### debdiff patch naming convention

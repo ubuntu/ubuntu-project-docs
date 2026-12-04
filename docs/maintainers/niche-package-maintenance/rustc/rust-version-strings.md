@@ -16,7 +16,7 @@ Components in `<angle brackets>` are required placeholders to be filled in, whil
 
 The version string format for a versioned `rustc-X.Y` {term}`source package` is as follows:
 
-```none
+```text
 <upstream_version>+dfsg[<repack_number>]-0ubuntu<ubuntu_revision>
 ```
 
@@ -98,7 +98,7 @@ Examples of this component:
 
 A {term}`backported <backport>` Rust toolchain follows the same rules as a normal upload, with a few modifications:
 
-```none
+```text
 <upstream_version>+dfsg[<repack_number>]~<series>[.<backport_repack>]-0ubuntu<ubuntu_revision>~<series>.<backport_revision>
 ```
 
@@ -175,7 +175,7 @@ It's possible you may need to work with older versions of the Rust toolchain wit
 
 Here, `<angle_brackets>` indicate placeholders to be edited, while `[square_brackets]` indicate optional parts.
 
-```none
+```text
 <rust_version>+dfsg0ubuntu<repack>[~bpo<vendored_dependencies>]-0ubuntu<revision>[.<ubuntu_release>][~ppa<PPA>]
 ```
 

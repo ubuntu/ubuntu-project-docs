@@ -111,21 +111,36 @@ In other cases, backports are prepared proactively in case they may be needed in
 
 Make sure you're on the `<X.Y>` branch of `<source_release>`, i.e. the version of Rust you want to backport on the Ubuntu release _newer_ than your target:
 
-```none
-$ git checkout <source_release>-<X.Y>
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git checkout <source_release>-<X.Y>
 ```
 
 Then, create your own branch:
 
-```none
-$ git checkout -b <release>-<X.Y>
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git checkout -b <release>-<X.Y>
 ```
 
 Example — backporting `rustc-1.85` to Jammy:
 
-```none
-$ git checkout noble-1.85
-$ git checkout -b jammy-1.85
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git checkout noble-1.85
+git checkout -b jammy-1.85
 ```
 
 
@@ -138,8 +153,14 @@ The first thing we should do on our new branch is create a new changelog entry. 
 
 To begin, run the command `dch`:
 
-```none
-$ dch
+<!-- TODO(Ruan): Run this and paste the real output (the fresh changelog entry that opens in the editor). -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+dch
 ```
 
  This adds a new entry to the changelog and opens an editor allowing you to modify it:
@@ -156,7 +177,7 @@ $ dch
 
 Make the initial changelog entry description something like this:
 
-```none
+```text
   * Backport to <release> (LP: <lp_bug_number>)
 ```
 
@@ -208,8 +229,14 @@ Even in the absence of this test, the build process already includes a self-buil
 
 Once your backport builds successfully in an individual PPA, bump the `<release_number>` to its proper number (dropping any `~ppa<N>` suffix) and upload to the [staging PPA](https://launchpad.net/~rust-toolchain/+archive/ubuntu/staging/):
 
-```none
-$ dput ppa:rust-toolchain/staging <path_to_source_changes>
+<!-- TODO(Ruan): Run this and paste the real output. Verify the :dir: — it depends on where the .changes file lands relative to where you run dput. -->
+```{terminal}
+:copy:
+:dir: ~/rustc
+:user: dev
+:host: ubuntu
+
+dput ppa:rust-toolchain/staging <path_to_source_changes>
 ```
 
 :::{admonition} Skipping personal PPA upload
@@ -225,13 +252,24 @@ After the package builds successfully in the staging PPA, the next step is to en
 
 To trigger `autopkgtest` tests, run the following command:
 
-```none
+<!-- TODO(Ruan): Run this and paste the real output (the series of autopkgtest URLs). -->
+```{terminal}
+:copy:
+:dir: ~
+:user: dev
+:host: ubuntu
+
 ppa tests ppa:rust-toolchain/staging -p rustc-<X.Y> --release <release> --show-url
 ```
 
 For example, for `rustc-1.89` on Noble, the command would be:
 
-```none
+```{terminal}
+:copy:
+:dir: ~
+:user: dev
+:host: ubuntu
+
 ppa tests ppa:rust-toolchain/staging -p rustc-1.89 --release noble --show-url
 ```
 
@@ -287,8 +325,14 @@ Consult the Launchpad page for the relevant LLVM release to see if the right ver
 
 If you're unsure whether or not the "broken package" described in the failing buildlog is part of LLVM, check to see which source package it belongs to:
 
-```none
-$ dpkg -s <offending_package> | grep Source
+<!-- TODO(Ruan): Run this with a real offending package and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~
+:user: dev
+:host: ubuntu
+
+dpkg -s <offending_package> | grep Source
 ```
 
 
@@ -589,17 +633,26 @@ You can now {ref}`regenerate the orig tarball <rust-version-strings>`, which sho
 
 After regenerating the orig tarball, get all the new LLVM files and overlay them on your working directory:
 
-```none
-$ cd ..
-$ tar -xf rustc-<X.Y>_<X.Y.Z>+dfsg~<series>.orig.tar.xz
-$ cp -ra rustc-<X.Y.Z>-src/src/llvm-project rustc/src
-$ cd -
+<!-- TODO(Ruan): I dropped the `cd ..`/`cd -` prompt-filler (the terminal block declares the working directory itself) and re-centered these commands on the parent directory. Please verify they match your real workflow, and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc
+:user: dev
+:host: ubuntu
+
+tar -xf rustc/rustc-<X.Y>_<X.Y.Z>+dfsg~<series>.orig.tar.xz
+cp -ra rustc-<X.Y.Z>-src/src/llvm-project rustc/src
 ```
 
 Finally, you can add the vendored LLVM source to Git as well:
 
-```none
-$ git add src/llvm-project
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git add src/llvm-project
 ```
 
 ```{include} common/empty-directories-notice.md
@@ -662,8 +715,14 @@ You must also comment out `libgit2-dev` and `libhttp-parser-dev` from `Build-Dep
 
 After that, we must edit the patch removing vendored C crates, so the vendored version is used properly:
 
-```none
-$ quilt push prune/d-0010-cargo-remove-vendored-c-crates.patch
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+quilt push prune/d-0010-cargo-remove-vendored-c-crates.patch
 ```
 
 Edit `src/tools/cargo/Cargo.toml` to re-include the `vendored-libgit2` feature:
@@ -702,16 +761,25 @@ You can now {ref}`regenerate the orig tarball <rust-generating-the-orig-tarball>
 
 After regenerating the orig tarball, get all the new `libgit2` files and overlay them on your working directory:
 
-```none
-$ cd ..
-$ tar -xf rustc-<X.Y>_<X.Y.Z>+dfsg~<series>.orig.tar.xz
-$ cp -ra rustc-<X.Y.Z>-src/vendor/libgit2-sys-<version>/libgit2 rustc/vendor/libgit2-sys-<version>/
-$ cd -
+<!-- TODO(Ruan): I dropped the `cd ..`/`cd -` prompt-filler (the terminal block declares the working directory itself) and re-centered these commands on the parent directory. Please verify they match your real workflow, and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc
+:user: dev
+:host: ubuntu
+
+tar -xf rustc/rustc-<X.Y>_<X.Y.Z>+dfsg~<series>.orig.tar.xz
+cp -ra rustc-<X.Y.Z>-src/vendor/libgit2-sys-<version>/libgit2 rustc/vendor/libgit2-sys-<version>/
 ```
 
 Finally, you can add the vendored `libgit2` source to Git as well:
 
-```shell
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
 git add vendor/libgit2-sys-<version>/libgit2
 ```
 
@@ -836,8 +904,14 @@ For instance, reverting to version 12 from version 13 requires using an older fo
 
 You can cherry-pick the following commit and deal with the merge conflicts if you're going from 13->12. It also works as a reference for all the changes you'll have to make:
 
-```none
-$ git cherry-pick 20ce525927c2e9176dd3c7209968038b09a49a25
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git cherry-pick 20ce525927c2e9176dd3c7209968038b09a49a25
 ```
 
 
@@ -858,7 +932,7 @@ More investigation is needed to figure out why the tests fail in local build env
 
 If you get a message similar to the following:
 
-```none
+```text
   The system library `openssl` required by crate `openssl-sys` was not found.
   The file `openssl.pc` needs to be installed and the PKG_CONFIG_PATH environment variable must contain its parent directory.
   The PKG_CONFIG_PATH environment variable is not set.
@@ -903,14 +977,25 @@ Certain tests may fail on {term}`RISC-V` because older versions of {lpsrc}`binut
 
 There exists a patch which disables the [`zicsr`](https://www.five-embeddev.com/riscv-user-isa-manual/latest-adoc/zicsr) RISC-V extension:
 
-```none
-$ git cherry-pick e7285a65b8ae134c7bd506e23beef4a3f088eab5
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git cherry-pick e7285a65b8ae134c7bd506e23beef4a3f088eab5
 ```
 
 This works for LLVM 18. To disable `zicsr` on LLVM 19+, you must also include an update to this patch:
 
-```none
-$ git cherry-pick eea627ceb5ec7ab312a10aafaa191c602efd561a
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git cherry-pick eea627ceb5ec7ab312a10aafaa191c602efd561a
 ```
 
 
@@ -920,8 +1005,14 @@ LLVM 19 also added the [`zmmul`](https://www.five-embeddev.com/riscv-user-isa-ma
 
 There is a patch that disables `zmmul`. It's intended to be overlaid on top of the {ref}`zicsr removal patch <rust-disabling-zicsr>`, but it will be able to apply cleanly with minimal changes:
 
-```none
-$ git cherry-pick 9b5dda44b0de0a3e1e9dfd552e6097c08aed298f
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git cherry-pick 9b5dda44b0de0a3e1e9dfd552e6097c08aed298f
 ```
 
 
@@ -955,8 +1046,14 @@ Hopefully, the PPA builder will run out of space _past_ the point at which `stag
 
 If no packaged version of the Rust toolchain is available to use for bootstrapping, it is possible to use the stage0 compiler provided by the upstream Rust project. These are pre-built binaries of the previous Rust release, which can be used to build the new Rust version from source. To identify a package built in this way, include `~stage0` in the version string just before the hyphen, for example `1.92.0+dfsg~24.04~stage0-0ubuntu1~24.04.3`. After creating an entry in `debian/changelog` with the appropriate version string, run the following command to generate the stage0 tarball:
 
-```none
-$ RUST_BOOTSTRAP_DIR=~/.rustup/toolchains/<...> debian/rules source_orig-stage0
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+RUST_BOOTSTRAP_DIR=~/.rustup/toolchains/<...> debian/rules source_orig-stage0
 ```
 
 This downloads binaries of the stage0 compiler for all Ubuntu-supported architectures and bundles them into a component tarball `rustc_<...>.orig-stage0.tar.xz`. A few more steps may be needed:

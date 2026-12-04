@@ -2,8 +2,14 @@ To run the {term}`autopkgtests <autopkgtest>` for real, run the following comman
 
 (updating-rust-autopkgtests-url-command)=
 
-```none
-$ ppa tests \
+<!-- TODO(Ruan): Run this and paste the real output (the series of autopkgtest URLs it prints). -->
+```{terminal}
+:copy:
+:dir: ~
+:user: dev
+:host: ubuntu
+
+ppa tests \
     ppa:<lpuser>/rustc-<X.Y>-merge \
     --release <release> \
     --show-url

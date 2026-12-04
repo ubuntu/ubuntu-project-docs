@@ -6,14 +6,26 @@ Retrieve links to all your passing autopkgtest build logs provided by the [autop
 
 Get the default Lintian output for the source package by [cleaning up all build artifacts](updating-rust-clean-build), using `dpkg-buildpackage` to [build the source package](updating-rust-build-source-package), then simply running the default Lintian command, redirecting the output to a file for later use:
 
-```none
-$ lintian > <path_to_saved_lintian_output_file>
+<!-- TODO(Ruan): Run this and paste the real output (a few representative Lintian lines suffice). -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+lintian > <path_to_saved_lintian_output_file>
 ```
 
 Finally, you can push your `merge-<X.Y>` branch to the Foundations `rustc` Launchpad Git remote:
 
-```none
-$ git push <foundations> merge-<X.Y>
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git push <foundations> merge-<X.Y>
 ```
 
 Compile the following information:

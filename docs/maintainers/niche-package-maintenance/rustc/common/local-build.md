@@ -6,16 +6,28 @@ First, make sure that all previous build artifacts have been cleaned from your u
 
 (updating-rust-clean-build)=
 
-```none
-$ rm -vf ../*.{debian.tar.xz,dsc,buildinfo,changes,ppa.upload}
-$ rm -vf debian/files
-$ rm -rf .pc
+<!-- TODO(Ruan): Run these and paste the real output. Verify the :dir: — these are run from the package root and touch the parent. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+rm -vf ../*.{debian.tar.xz,dsc,buildinfo,changes,ppa.upload}
+rm -vf debian/files
+rm -rf .pc
 ```
 
 Then, run the build! Depending on your computer, a full build tends to take about 1-3 hours.
 
-```none
-$ sbuild -Ad <release>
+<!-- TODO(Ruan): Run this and paste a short excerpt of the real output (the full build log is enormous). -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+sbuild -Ad <release>
 ```
 
 #### Using another PPA to bootstrap
@@ -24,8 +36,13 @@ Not all `rustc` releases are necessarily in the archive. Perhaps you're waiting 
 
 If this applies to you, you must add your PPA as an extra repository to your `sbuild` command:
 
-```none
-$ sbuild -Ad <release> \
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+sbuild -Ad <release> \
     --extra-repository="deb [trusted=yes] http://ppa.launchpadcontent.net/<lpuser>/<ppa_name>/ubuntu/ <release> main"
 ```
 
@@ -39,7 +56,7 @@ First, try to find any upstream issues related to the problem on the [Rust GitHu
 
 `sbuild` saves the build logs to your computer. You can easily jump to the standard output of each failing test by searching for the following within the log:
 
-```none
+```text
 stdout ----
 ```
 
@@ -49,14 +66,24 @@ If the build fails, then `sbuild` will place you in an interactive shell for deb
 
 For example, here's how to re-run all the bootstrap tests:
 
-```none
-$ debian/rules override_dh_auto_test-arch RUSTBUILD_TEST_FLAGS="src/bootstrap/"
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+debian/rules override_dh_auto_test-arch RUSTBUILD_TEST_FLAGS="src/bootstrap/"
 ```
 
 Here's how to re-run _just_ the `alias_and_path_for_library` bootstrap test:
 
-```none
-$ debian/rules override_dh_auto_test-arch RUSTBUILD_TEST_FLAGS="src/bootstrap/ --test-args alias_and_path_for_library"
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+debian/rules override_dh_auto_test-arch RUSTBUILD_TEST_FLAGS="src/bootstrap/ --test-args alias_and_path_for_library"
 ```
 
 #### Proper patch header format
@@ -67,8 +94,14 @@ First, ensure that [Debian](https://salsa.debian.org/rust-team/rust/-/tree/debia
 
 Otherwise, you must create your own patch. A template {term}`DEP-3 <DEP 3>` header can be generated using the following command:
 
-```none
-$ quilt header -e --dep3 <path/to/patch>
+<!-- TODO(Ruan): Run this and paste the real output (the DEP-3 template header that opens in the editor). -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+quilt header -e --dep3 <path/to/patch>
 ```
 
 For the most part, you can follow the [Debian DEP-3 patch guidelines](https://dep-team.pages.debian.net/deps/dep3/). However, there are a few extra things you must do:
