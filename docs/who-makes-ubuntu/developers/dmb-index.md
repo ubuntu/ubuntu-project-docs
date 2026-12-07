@@ -13,6 +13,7 @@
 dmb-joining-prospective
 dmb-joining-contributing
 dmb-joining-ppu
+ppu-google-guest-agents-policy
 dmb-joining-packageset
 dmb-joining-delegated
 dmb-joining-MOTU
@@ -86,6 +87,10 @@ few months as more of the documentation it refers to is migrated here. Please
 expect inconsistencies -- and feel welcome to correct any links you find that
 are incorrect.
 ```
+
+Where possible, work with a mentor who can guide your learning and review your progress.
+If you do not have a mentor, the {ref}`Ubuntu contributor tutor <ubuntu-contributor-tutor>` can provide independent, self-paced lessons, practice, and feedback.
+It complements, rather than replaces, the judgment, review, and sponsorship of mentors and other Ubuntu developers.
 
 These interactive charts show the skills needed to obtain permissions for
 uploading changes to the Ubuntu Package Archive. They can be used as a guide

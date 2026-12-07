@@ -16,7 +16,7 @@ Process overview:
 {ref}`How to do a merge <merging>`:
 :   1. {ref}`merge-preliminary-steps`
     1. {ref}`merge-process`
-    1. {ref}`merge-fix-the-changelog`
+    1. {ref}`merge-review-the-changelog`
     1. {ref}`merge-upload-a-ppa`
     1. {ref}`merge-test-the-new-build`
     1. {ref}`merge-git-ubuntu-merge-proposal` (this article)
@@ -67,6 +67,12 @@ The equivalent `git config` command is:
 ```none
 $ git config [--global] gitubuntu.submit.defaultReviewer <launchpad-reviewer>
 ```
+
+:::{note}
+The previous configurations for `defaultReviewer` will only work
+starting with `git-ubuntu` version 1.2, before this version you need to pass
+the `--reviewer` command-line option to the command.
+:::
 
 If this fails, {ref}`do it manually <merge-submit-merge-proposal-manually>`.
 

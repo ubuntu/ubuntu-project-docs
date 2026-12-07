@@ -18,7 +18,7 @@ cp -ra rustc-<X.Y.Z>-src/vendor/ rustc/
 
 It is expected that you have a copy of the toolchain installed locally (e.g. using `rustup`), with toolchain version matching the version of the toolchain you are packaging. When invoking commands using `debian/rules`, it expects the environment variable `RUST_BOOTSTRAP_DIR` to point to the sysroot of the local toolchain, which you can locate using `rustup`. For example, if packaging version 1.92.0 of Rust, you can run:
 
-<!-- TODO(Ruan): Verify this output matches a real run (the `rustup which` path and any version numbers). -->
+<!-- TODO(Ruan): Verify this output matches a real run (the `rustup run` sysroot path). -->
 ```{terminal}
 :copy:
 :dir: ~/rustc/rustc
@@ -26,9 +26,9 @@ It is expected that you have a copy of the toolchain installed locally (e.g. usi
 :host: ubuntu
 
 rustup install 1.92.0
-rustup +1.92.0 which rustc
+rustup run 1.92.0 rustc --print sysroot
 
-/home/<user>/.rustup/toolchains/1.92.0-x86_64-unknown-linux-gnu/bin/rustc
+/home/<user>/.rustup/toolchains/1.92.0-x86_64-unknown-linux-gnu
 ```
 
 ```{terminal}
@@ -37,7 +37,7 @@ rustup +1.92.0 which rustc
 :user: dev
 :host: ubuntu
 
-export RUST_BOOTSTRAP_DIR=/home/<user>/.rustup/toolchains/1.92.0-x86_64-unknown-linux-gnu
+export RUST_BOOTSTRAP_DIR=$(rustup run 1.92.0 rustc --print sysroot)
 ```
 
 The process of filtering the vendored crates relies on a custom cargo subcommand [`cargo-vendor-filterer`](https://github.com/coreos/cargo-vendor-filterer), which we run indirectly via the `vendor-tarball` target of `debian/rules`. You first need to install the `cargo-vendor-filterer` binary:

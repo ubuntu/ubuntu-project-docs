@@ -11,6 +11,8 @@ Contributing to Ubuntu can mean many things, from {ref}`developing new applicati
 
 ### Getting Started with Ubuntu Development
 
+For interactive, self-paced learning, the {ref}`Ubuntu contributor tutor <ubuntu-contributor-tutor>` offers AI-guided lessons, practice, and feedback across packaging, policy, processes, and contribution skills.
+
 A great place to start working on Ubuntu is through {ref}`reporting a bug <how-to-report-a-bug>`. Being active on the bug discussion after posting is important as developers and other community members may ask follow up questions or ask for additional log information.
 
 {ref}`Triaging <triaging-bugs>` and bug verification are good next steps. Bug verification is when another user reads the bug, follows steps outlined, and can "verify" the bug affects their system or a representative system, such as a virtual machine of the same Ubuntu version in the bug. Helping to triage bugs, ensuring all information required is present, and the correct package identified helps developers address the issue more quickly. Being able to help report these confirmed bugs upstream to Debian and original source (such as GitHub) are valuable contributions to Ubuntu.
@@ -65,12 +67,23 @@ debugging/index
 
 ## Bug fixing
 
-Pages on finding fixes upstream, building locally or in a PPA, and running package tests.
+Pages on finding fixes upstream and applying patches.
 
 ```{toctree}
 :maxdepth: 1
 
 bug-fix/index
+```
+
+
+## Building
+
+How to build packages locally or in a PPA, install built packages, and run package tests.
+
+```{toctree}
+:maxdepth: 1
+
+building/index
 ```
 
 
@@ -83,17 +96,6 @@ Specific pages on working with Debian patches.
 
 updating/index
 ```
-
-
-## Building
-
-```{toctree}
-:maxdepth: 1
-
-/contributors/building/index
-```
-
-
 
 
 ## Merging
@@ -131,13 +133,9 @@ new-package/index
 
 ## Stable Release Updates
 
-Guidance for contributors on how to submit requests for SRU. See
-
-```{toctree}
-:maxdepth: 1
-
-/SRU/howto/index
-```
+Guidance for contributors on how to submit requests for SRU: see the
+{ref}`SRU how-to guides <sru-howto-guides>`, part of the
+{ref}`Stable Release Updates <stable-release-updates>` documentation.
 
 ## Language-specific features
 
@@ -169,6 +167,9 @@ Check accessibility <check-accessibility>
 
 Contribute docs <contribute-docs>
 ```
+
+Community guides and tips that don't fit in this documentation can go on the
+[Ubuntu wiki](https://wiki.ubuntu.com/Main_page).
 
 
 ## Setting up and using Matrix

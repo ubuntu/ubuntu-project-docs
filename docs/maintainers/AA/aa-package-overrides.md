@@ -6,10 +6,11 @@ team needs to keep tabs on so we can zero out the discrepancies before the end
 of the release cycle:
 {ref}`aa-component-mismatches`, and {ref}`aa-priority-mismatches`.
 
-Packages just don't stay where they're put. {ref}`seed-management` details how
-packages get chosen for the `main` component, the various meta packages and
-presence on the CD. What it doesn't point out is that packages
-that fall out of the seeding process are destined for the `universe` component.
+Packages just don't stay where they're put. {ref}`seeds` explains how
+packages get chosen for the `main` component, the various metapackages,
+and presence in the image -- including that packages that fall out of the
+seeding process are destined for the `universe` component. See
+{ref}`seed-management` for how to change what's seeded.
 
 (aa-component-mismatches)=
 ## What are component mismatches
@@ -18,10 +19,10 @@ Every 30 minutes or so, the difference between what the seeds expect to be true
 and what the Archive actually states is evaluated by the `component-mismatches`
 tool, and the output placed at:
 
-* [`component-mismatches.txt`](https://ubuntu-archive-team.ubuntu.com/component-mismatches.txt)
+* [`component-mismatches.txt`](https://static-reports.ubuntu.com/mismatches/component-mismatches.txt)
 
-* [`component-mismatches.svg`](https://ubuntu-archive-team.ubuntu.com/component-mismatches.svg)
-  ([dot source](https://ubuntu-archive-team.ubuntu.com/component-mismatches.dot))
+* [`component-mismatches.svg`](https://static-reports.ubuntu.com/mismatches/component-mismatches.svg)
+  ([dot source](https://static-reports.ubuntu.com/mismatches/component-mismatches.dot))
 
 
 ### Promotions to `main`
@@ -63,8 +64,8 @@ Binary-only
 ## Resolving component mismatches
 
 For both directions, (universe -> main or main -> universe), start with
-[`component-mismatches`](https://ubuntu-archive-team.ubuntu.com/component-mismatches.html).
-Or for more churn at: [`component-mismatches-proposed`](https://ubuntu-archive-team.ubuntu.com/component-mismatches-proposed.html).
+[`component-mismatches`](https://static-reports.ubuntu.com/mismatches/component-mismatches.html).
+Or for more churn at: [`component-mismatches-proposed`](https://static-reports.ubuntu.com/mismatches/component-mismatches-proposed.html).
 
 * We will need to understand each individual case, so it is hard/not feasible
   to automate.

@@ -4,7 +4,7 @@
 The ability to upload or sync directly to the Archive is carefully managed to ensure the stability and security of Ubuntu. New contributors don't have upload rights immediately -- they must request {ref}`sponsorship` from someone who *does* have upload rights to:
 
 - Make changes to existing packages or incremental updates.
-- Submit security updates or bug fixes.
+- Upload security updates or bug fixes.
 - Introduce new packages to Ubuntu.
 - Initiate syncs from Debian.
 
@@ -18,6 +18,7 @@ For contributors:
 :   * {ref}`how-to-find-a-sponsor` (this article)
     * {ref}`how-to-request-an-upload`
     * {ref}`how-to-request-a-sync`
+    * {ref}`how-to-backport-a-package`
 
 For sponsors:
 :   * {ref}`how-to-review-a-merge-proposal`
@@ -33,6 +34,7 @@ To request sponsorship, file a bug or submit a merge proposal in Launchpad, subs
   * {ref}`how-to-sponsor-an-upload`
   * {ref}`how-to-sponsor-a-sync`
 
+Your bug/merge proposal should appear in the [sponsorship queue](http://sponsoring-reports.ubuntu.com) in a few hours if everything was done correctly.
 
 ## Informal channels
 

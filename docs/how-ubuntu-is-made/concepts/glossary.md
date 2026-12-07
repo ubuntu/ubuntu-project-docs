@@ -726,6 +726,7 @@ germinate
    [Germinate](https://launchpad.net/germinate) is a tool available in Debian and Ubuntu, which starts with lists of packages (called seeds) and grows them into a full list of packages including dependencies and (in additional lists) suggests, recommends, and sources for each of these lists.
 
    See also:
+   * {ref}`how-seeds-are-used`
    * {manpage}`germinate(1)`
 
 git
@@ -923,6 +924,16 @@ Merge
 Merge Conflict
     *Work in Progress*
 
+Metapackage
+    A **metapackage** is a {term}`Package` that does not install any files
+    itself; it only declares dependencies on other packages, so installing it
+    pulls in a predefined set of packages.
+
+    See also:
+    * {ref}`Metapackages (explanation) <metapackages>` for the different
+      categories of metapackages in Ubuntu
+    * [Metapackage (Debian Wiki)](https://wiki.debian.org/metapackage)
+
 MP
 Merge Proposal
     *Work in Progress*
@@ -930,7 +941,7 @@ Merge Proposal
 MRE
 Micro Release Exception
     See also:
-    * [Micro Release Exception](https://wiki.ubuntu.com/StableReleaseUpdates/MicroReleaseExceptions)
+    * {ref}`Micro Release Exception <reference-criteria-microreleases>`
 
 MIR Team
     The {term}`Ubuntu` team that reviews requests to promote {term}`Packages <Package>`
@@ -1095,9 +1106,6 @@ POSIX
     interfaces, for software compatibility with variants of Unix and other
     {term}`Operating Systems <Operating System>`.
 
-PowerPC
-    *Work in Progress*
-
 ppc64el
     *Work in Progress* (PowerPC64 Little-Endian)
 
@@ -1142,7 +1150,7 @@ Reduced Instruction Set Computer
     {term}`RISC` processors typically prioritize speed over complexity.
 
     Examples of {term}`RISC` {term}`Architectures <Architecture>` are {term}`arm64`,
-    {term}`armhf`, {term}`RISC-V`, {term}`ppc64el`, and {term}`PowerPC`.
+    {term}`armhf`, {term}`RISC-V`, and {term}`ppc64el`.
 
     See also:
     * [Reduced instruction set computer (Wikipedia)](https://en.wikipedia.org/wiki/Reduced_instruction_set_computer)
@@ -1214,10 +1222,31 @@ Rules File
 s390x
     *Work in Progress*
 
+Section
+    The **section** is a field in the {term}`control file <Control File>`
+    (and in the package metadata derived from it) that declares the
+    application area a package belongs to, for example ``devel`` for
+    development tools, ``kernel`` for kernel packages, or ``metapackages``
+    for {term}`metapackages <Metapackage>`.
+
+    The section is mostly but not entirely informational: the default {term}`APT`
+    configuration treats packages in the ``metapackages`` and ``oldlibs`` sections
+    specially for the purposes of automatic removal (see
+    {ref}`how APT treats metapackages <how-apt-treats-some-metapackages>`).
+
+    See also:
+    * {ref}`Sections in the package archive <archive-sections>`
+    * {ref}`Basic overview of the debian/ directory <debian-directory>`
+    * [Section field (Debian Policy Manual)](https://www.debian.org/doc/debian-policy/ch-controlfields.html#s-f-section)
+
 Seeds
     Seeds are lists of packages that define which packages go into the
     {term}`Main` component of the {term}`Ubuntu Archive` and which packages
     go into the distribution {term}`images <Image>`.
+
+    See also:
+    * {ref}`Seeds (explanation) <seeds>`
+    * {ref}`seed-management`
 
 Series
     A **series** refers to the {term}`packages <Package>` in the {term}`Ubuntu Archive`

@@ -3,6 +3,8 @@
 DPDK Updates
 ============
 
+.. include:: /SRU/_sru-series-exception.rst
+
 This page describes the policy for updating the src:dpdk package in
 regard to upstream LTS stable releases. This is an exception to the
 standard SRU process under the banner of the SRU "New upstream
@@ -177,7 +179,7 @@ both standalone and in-conjunction with Open vSwitch (following the
 methodology detail above) as part of the standard SRU verification
 process for packages with MRE's.
 
-An upload for an SRU shall be acompanied by a log of running the
+An upload for an SRU shall be accompanied by a log of running the
 `internal
 test <https://code.launchpad.net/~ubuntu-server/ubuntu/+source/dpdk-testing/+git/dpdk-testing>`__.
 All tests in this log shall be passed or explained in the Template why

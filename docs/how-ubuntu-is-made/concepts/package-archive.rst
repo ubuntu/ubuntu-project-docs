@@ -11,6 +11,10 @@ The general flow is that the archive splits into :ref:`Ubuntu series <archive-se
 
 .. mermaid::
 
+   %%{init: {'themeVariables': {
+                'fontSize': '1em',
+                'fontFamily': 'Ubuntu'}}}%%
+
     flowchart TD;
       A[Ubuntu package archive] --> B([Splits into Ubuntu **series**]);
 
@@ -33,19 +37,6 @@ The general flow is that the archive splits into :ref:`Ubuntu series <archive-se
       N --> Q[restricted];
       N --> R[multiverse];
 
-      style C fill:#fff,stroke:#cfcfcf,stroke-width:2px;
-      style D fill:#fff,stroke:#cfcfcf,stroke-width:2px;
-      style E fill:#fff,stroke:#cfcfcf,stroke-width:2px;
-
-      style I fill:#fff,stroke:#cfcfcf,stroke-width:2px;
-      style J fill:#fff,stroke:#cfcfcf,stroke-width:2px;
-      style K fill:#fff,stroke:#cfcfcf,stroke-width:2px;
-      style L fill:#fff,stroke:#cfcfcf,stroke-width:2px;
-      style M fill:#fff,stroke:#cfcfcf,stroke-width:2px;
-      style O fill:#fff,stroke:#cfcfcf,stroke-width:2px;
-      style P fill:#fff,stroke:#cfcfcf,stroke-width:2px;
-      style Q fill:#fff,stroke:#cfcfcf,stroke-width:2px;
-      style R fill:#fff,stroke:#cfcfcf,stroke-width:2px;
 
 .. note::
 
@@ -236,6 +227,25 @@ Certain rights *are* required for software to be part of multiverse:
 
 These packages are maintained and supported by the Ubuntu community, but because of the restrictions, patching bugs or updates may not be possible.
 
+.. _archive-sections:
+
+Sections
+--------
+
+In addition to the :ref:`components <archive-components>`, each package declares a **section** in its ``Section`` control field, which classifies the package by application area -- for example ``devel`` for development tools, ``kernel`` for kernel packages, or ``metapackages`` for :term:`metapackages <Metapackage>`. Unlike the component (which indicates *who* maintains a package and under what license terms), the section does not affect whether a package is available or who supports it. It is mostly, but not entirely, informational: two sections change how APT treats a package, as described below.
+
+The `list of sections <https://www.debian.org/doc/debian-policy/ch-archive.html#s-subsections>`_ used in Ubuntu is inherited from Debian.
+
+Sections are mostly informational, but two of them have special meaning to the APT package manager by default:
+
+* Packages in the ``metapackages`` and ``tasks`` sections are never marked as automatically installed, so they are protected from :command:`apt autoremove`. See :ref:`how APT treats metapackages <how-apt-treats-some-metapackages>` for details.
+
+* Packages that move into the ``oldlibs`` section -- typically libraries that have been superseded by a newer, incompatible version -- have their "manually installed" mark moved to their dependencies (the replacement packages), so the old library itself becomes eligible for automatic removal once nothing depends on it anymore.
+
+.. note::
+
+    These behaviors are configured through the ``APT::Never-MarkAuto-Sections`` and ``APT::Move-Autobit-Sections`` options (see :file:`/etc/apt/apt.conf.d/01autoremove` on an Ubuntu system). They are not documented in the APT manpages; the ``oldlibs`` behavior was introduced in APT 1.1. Since APT 2.6 (Ubuntu 23.04 and later), an entry such as ``oldlibs`` matches the section in every component (e.g. ``universe/oldlibs``).
+
 .. _archive-mirrors:
 
 Mirrors
@@ -324,13 +334,26 @@ In the worst case a bad actor gets informed about a CVE and can use it before th
 
 Therefore the APT package manager (on Ubuntu) is configured by default to also check for updates from ``security.ubuntu.com``. Security updates get uploaded there first. If a mirror does not provide the update yet, a client downloads it from ``security.ubuntu.com`` instead from the mirror.
 
-To see this yourself, look what the :manpage:`sources.list(5)` file contains on your Ubuntu machine:
+To see this yourself, look at the APT source configuration on your Ubuntu machine.
+
+On Ubuntu 24.04 LTS and later, APT sources use the deb822 format in
+``/etc/apt/sources.list.d/ubuntu.sources``:
 
 .. code:: none
 
-    cat /etc/apt/sources.list
+    cat /etc/apt/sources.list.d/ubuntu.sources
 
-At the end of the file, you find something similar to this:
+The file contains entries similar to the following:
+
+.. code:: text
+
+    Types: deb
+    URIs: http://security.ubuntu.com/ubuntu/
+    Suites: SERIES-security
+    Components: main restricted universe multiverse
+
+On releases prior to 24.04 LTS, the legacy ``/etc/apt/sources.list`` file is
+used instead (see :manpage:`sources.list(5)`):
 
 .. code:: text
 
@@ -341,9 +364,11 @@ At the end of the file, you find something similar to this:
     deb http://security.ubuntu.com/ubuntu SERIES-security multiverse
     # deb-src http://security.ubuntu.com/ubuntu SERIES-security multiverse
 
-Because the :manpage:`sources.list(5)` file is read from top to bottom, the APT package manager downloads updates from the mirror first and only downloads them from ``security.ubuntu.com`` if the mirror has an older version.
+In both cases, the APT package manager downloads updates from the mirror first
+and only downloads them from ``security.ubuntu.com`` if the mirror has an older
+version.
 
-``security.ubuntu.com`` points to the same servers as ``archive.ubuntu.com``. It is used in the :manpage:`sources.list(5)` file for the security pocket to prevent a user or script from accidentally changing it to a mirror.
+``security.ubuntu.com`` points to the same servers as ``archive.ubuntu.com``. It is used in the APT sources configuration for the security pocket to prevent a user or script from accidentally changing it to a mirror.
 
 
 Landscape repositories
