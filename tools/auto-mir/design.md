@@ -470,10 +470,12 @@ names derive from `debian/rules` (`CARGO_VENDOR_DIR`, the Debian cargo
 `rust-vendor` convention) plus the standard upstream conventions, and travel
 in the packaging-source payload as `vendor_dir_names`. Detection is tiered:
 declared signals (rules/control buildsystem declarations, `dh-sequence-*`
-build-deps, lockfiles) are authoritative; tree hints (the package's own,
-non-vendored, non-test-tree source files) only classify a language when no
-other language is declared — a declared buildsystem outranks foreign-language
-files in the tree, which in practice are vendored or auxiliary. ESL-4/ESL-8
+build-deps, `XS-Vendored-Sources-Rust`, lockfiles) are authoritative for
+language classification; tree hints (the package's own, non-vendored,
+non-test-tree source files) only classify a language when no other language
+is declared — a declared buildsystem outranks foreign-language files in the
+tree, which in practice are vendored or auxiliary. Lockfiles are classification
+signals only, not authoritative dependency-version metadata. ESL-4/ESL-8
 render three outcomes accordingly: a positive assertion stating its trigger
 evidence, a tree-hint note without a positive assertion, or "not a go/rust
 package" with the conflict stated.
