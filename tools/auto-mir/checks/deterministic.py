@@ -22,6 +22,7 @@ from utils.language_detection import (
     _is_rust_package,
     _other_language_declared,
     detect_language_signals,
+    rust_vendored_dirs,
     vendor_dir_markers,
 )
 
@@ -680,24 +681,26 @@ def _check_esl_3(ctx: RunContext, finding: Finding) -> Finding:
         finding.evidence_refs = ["deb-metadata:deb_packages"]
         return finding
 
-    # Check for toolchain-only pattern (acceptable) vs. other entries
-    all_entries_text = " ".join(all_entries).lower()
-    # Toolchain-only Built-Using (golang, rust, cgo) are expected.
-    # Anything else (especially ${misc:Built-Using} with explicit pkg list) needs attention.
+    # Toolchain entries are expected; evaluate every entry independently so
+    # one expected package cannot mask another unexpected embedded source.
+    unexpected_entries = [
+        entry
+        for entry in all_entries
+        if not any(
+            keyword in entry.lower() for keyword in ("golang", "rust", "${misc:built-using}")
+        )
+    ]
     entries_joined = "; ".join(all_entries)
-    if (
-        "golang" in all_entries_text
-        or "rust" in all_entries_text
-        or "${misc:built-using}" in all_entries_text
-    ):
+    if not unexpected_entries:
         finding.succeed(
             render_check_message(check, "ok_toolchain_message", entries=entries_joined),
             confidence="medium",
         )
     else:
+        unexpected_joined = "; ".join(unexpected_entries)
         finding.fail(
-            render_check_message(check, "not_ok_message", entries=entries_joined),
-            render_check_message(check, "not_ok_todo", entries=entries_joined),
+            render_check_message(check, "not_ok_message", entries=unexpected_joined),
+            render_check_message(check, "not_ok_todo", entries=unexpected_joined),
             severity="required",
             confidence="medium",
         )
@@ -846,7 +849,7 @@ def _check_esl_8(ctx: RunContext, finding: Finding) -> Finding:
 
 
 def _check_esl_9(ctx: RunContext, finding: Finding) -> Finding:
-    """ESL-9: Rust package uses dh_cargo."""
+    """ESL-9: Rust uses dh_cargo or a custom build with correct metadata."""
     resolved = _get_packaging_source_or_unknown(ctx, finding, "ESL-9")
     if resolved is None:
         return finding
@@ -875,18 +878,17 @@ def _check_esl_9(ctx: RunContext, finding: Finding) -> Finding:
         finding.fail(
             render_check_message(check, "not_ok_message"),
             render_check_message(check, "not_ok_todo"),
-            severity="required",
+            severity="recommended",
         )
     finding.evidence_refs = [
         "packaging-source:debian_rules",
         "packaging-source:debian_control",
-        "packaging-source:cargo_lock_present",
     ]
     return finding
 
 
 def _check_esl_10(ctx: RunContext, finding: Finding) -> Finding:
-    """ESL-10: Rust: dependency set tracked in Cargo.lock, no unexpected Built-Using."""
+    """ESL-10: Rust packaged/vendored dependency metadata is present."""
     resolved = _get_packaging_source_or_unknown(ctx, finding, "ESL-10")
     if resolved is None:
         return finding
@@ -898,24 +900,39 @@ def _check_esl_10(ctx: RunContext, finding: Finding) -> Finding:
         finding.evidence_refs = []
         return finding
 
+    vendored_dirs = rust_vendored_dirs(packaging)
+    xs_vendored = str(packaging.get("xs_vendored_sources_rust", "") or "").strip()
     problems = []
-    if not packaging.get("cargo_lock_present", False):
-        problems.append("Cargo.lock not found")
+    if vendored_dirs and not xs_vendored:
+        problems.append(
+            "XS-Vendored-Sources-Rust missing for vendored Rust crates: " + ", ".join(vendored_dirs)
+        )
 
-    # Check for unexpected Built-Using from binary packages (not source debian/control)
     deb_metadata = adapters.get("deb-metadata", {})
     if deb_metadata.get("status") == "ok":
-        # Filter out expected entries (rust, cargo, cgo, standard toolchain)
-        unexpected_bu = [
-            e
-            for e in built_using_entries(deb_metadata)
+        unexpected_entries = [
+            entry
+            for entry in built_using_entries(deb_metadata)
             if not any(
-                keyword in e.lower()
+                keyword in entry.lower()
                 for keyword in ["rust", "cargo", "cgo", "golang", "${misc:built-using}"]
             )
         ]
-        if unexpected_bu:
-            problems.append("Unexpected Built-Using entries: " + "; ".join(unexpected_bu))
+        if unexpected_entries:
+            problems.append(
+                "Unexpected Built-Using/Static-Built-Using entries: "
+                + "; ".join(unexpected_entries)
+            )
+    elif not problems:
+        return _set_unknown_from_adapter(
+            finding,
+            check,
+            todo_key="unknown_todo",
+            evidence_refs=[
+                "packaging-source:xs_vendored_sources_rust",
+                "packaging-source:shipped_vendored_dirs",
+            ],
+        )
 
     if problems:
         problems_str = "; ".join(problems)
@@ -927,7 +944,11 @@ def _check_esl_10(ctx: RunContext, finding: Finding) -> Finding:
     else:
         finding.succeed(render_check_message(check, "ok_message"))
 
-    evidence_refs = ["packaging-source:cargo_lock_present"]
+    evidence_refs = [
+        "packaging-source:xs_vendored_sources_rust",
+        "packaging-source:shipped_vendored_dirs",
+        "packaging-source:file_listing",
+    ]
     if deb_metadata.get("status") == "ok":
         evidence_refs.append("deb-metadata:deb_packages")
     finding.evidence_refs = evidence_refs
