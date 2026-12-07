@@ -187,7 +187,7 @@ The process of submitting an autopkgtest for a package is described in :ref:`How
 What you can do
 ---------------
 
-The Ubuntu Engineering team maintains a `list of required test-cases <requiredtests_>`_ with packages that need tests in different categories. Use it to find examples of tests and assign them to yourself.
+Pick a package you know that has no tests or only a few, and add or improve its autopkgtests with the steps above. The packages linked in this page show what a good test looks like.
 
 For help with resolving problems, join the :matrix:`devel` Matrix channel to get in touch with developers.
 
@@ -203,5 +203,4 @@ Further reading
 .. _ubiquity: https://git.launchpad.net/ubiquity/tree/debian/tests
 .. _autopkgtest_ubuntu: https://autopkgtest.ubuntu.com/
 .. _running_tests: https://salsa.debian.org/ci-team/autopkgtest/blob/master/doc/README.running-tests.rst
-.. _requiredtests: https://wiki.ubuntu.com/QATeam/RequiredTests
 .. _autopkgtest: https://salsa.debian.org/ci-team/autopkgtest/blob/master/doc/README.package-tests.rst
