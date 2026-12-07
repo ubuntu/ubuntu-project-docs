@@ -21,6 +21,15 @@ understood when the number of non-packaged Rust dependencies cannot be made avai
 in the time available. If a package vendors its Rust dependencies, all rules
 for vendored builds apply to it (see the MIR templates).
 
+Dependencies built from packaged crates are tracked in `Built-Using` and
+`Static-Built-Using`. Vendored crate dependencies are tracked in
+`XS-Vendored-Sources-Rust`. `Cargo.lock` is not required as MIR
+dependency-tracking metadata.
+
+`dh-cargo` is recommended because it populates and validates this metadata. A
+custom build process is acceptable when needed, but it must populate the
+applicable fields accurately as well.
+
 See [ubuntu-project-docs#872](https://github.com/ubuntu/ubuntu-project-docs/issues/872)
 for the background of this policy, and
 [`cpaelzer/ubuntu-mir#3`](https://github.com/cpaelzer/ubuntu-mir/pull/3) for
@@ -33,8 +42,15 @@ change as the Rust TLS ecosystem matures.
 ## Vendoring Rust dependencies
 
 Vendoring is the fallback for dependencies that cannot be packaged in time.
-It's a simple matter of running `cargo vendor debian/rust-vendor/` where you're
-on the top-level directory. Sadly, it's not possible to exclude irrelevant
+The vendor directory may be anywhere in the source tree;
+`debian/rust-vendor/` is only an example. If an upstream release tarball
+already contains vendored crates, keep them in the upstream location: there
+is no need to repack the tarball merely to move them. Point `CARGO_VENDOR_DIR`
+at the actual directory and ensure that `XS-Vendored-Sources-Rust` describes
+its contents accurately.
+
+To create a vendor tree yourself, run `cargo vendor <vendor-dir>/` from the
+top-level directory. Sadly, it's not possible to exclude irrelevant
 dependencies during vendoring yet, so you might want to automate that step and
 add some post-processing to remove voluminous, unused dependencies, and/or the
 C code for some system libraries that could be statically linked.
@@ -140,8 +156,8 @@ git reset --hard && git clean -fdx
 ### Teaching `dh-cargo` about vendored sources
 
 `dh-cargo` by default assumes the dependencies of the main project will be
-provided by packaged crates from our archive. Since our MIR policy is to vendor
-dependencies, you need to set the `CARGO_VENDOR_DIR` environment to wherever
+provided by packaged crates from our archive. If vendoring dependencies is
+necessary, you need to set the `CARGO_VENDOR_DIR` environment to wherever
 the vendored dependencies are stored, e.g.:
 
 ```sh
@@ -285,8 +301,9 @@ Note that the field can easily be fairly gigantic.
 #### Manual tracking of vendored sources
 
 In cases where the provided script does not work due to build environment
-constraints (e.g. using the `meson` `buildsystem`), the vendored dependencies
-should be tracked manually. The following commands can help with that:
+constraints (e.g. using the `meson` `buildsystem`), the build or packaging
+process must still ensure that `XS-Vendored-Sources-Rust` accurately
+represents the vendored crates. The following commands can help with that:
 
 ```sh
 rm Cargo.toml
