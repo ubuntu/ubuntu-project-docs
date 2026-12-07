@@ -38,6 +38,7 @@ from reporter.text_utils import (
 from reporter.wizard import TerminalWizard
 from utils import run_state
 from utils.deb_facts import built_using_entries
+from utils.language_detection import rust_vendored_dirs
 
 if TYPE_CHECKING:
     from auto_mir import RunContext
@@ -1220,51 +1221,52 @@ def _vendored_maintenance_docs(_item: dict, ctx: RunContext) -> Assessment:
 
 @reporter_evaluator("rust-vendoring")
 def _rust_vendoring(_item: dict, ctx: RunContext) -> Assessment:
-    """Judge whether a Rust package's dependency set is reproducibly tracked.
+    """Check the metadata required for any vendored Rust dependencies.
 
-    Rust packages source their non-runtime dependencies either from packaged
-    rust crates or from a vendored tree; a committed Cargo.lock is what makes
-    that set reproducibly trackable and refreshable in both cases. The
-    statement names the shipped vendored directories (if any) so the reporter
-    knows which template option fits. Gated on
-    ``packaging-source.is_rust_package`` so this never fires for non-Rust
-    packages.
+    Packaged crate metadata is surfaced separately through the Built-Using
+    surface item. This item only makes a hard claim the evidence supports:
+    detected Rust vendor trees need XS-Vendored-Sources-Rust tracking. A
+    missing Cargo.lock is not an MIR problem, and field presence is not
+    described as independent validation of its crate/version contents.
     """
     data = _adapter(ctx, "packaging-source")
     if data.get("status") != "ok":
         return Assessment(unavailable_reason="Packaging source data was unavailable")
-    if not data.get("cargo_lock_present"):
+
+    vendored_dirs = rust_vendored_dirs(data)
+    xs_vendored = str(data.get("xs_vendored_sources_rust", "") or "").strip()
+    evidence_refs = [
+        "packaging-source:xs_vendored_sources_rust",
+        "packaging-source:shipped_vendored_dirs",
+        "packaging-source:file_listing",
+    ]
+    if vendored_dirs and not xs_vendored:
         return Assessment(
             statement=(
-                "This Rust package has no committed Cargo.lock, so its "
-                "dependency set (packaged or vendored) is not reproducibly tracked."
+                "Vendored Rust crates were detected "
+                f"({', '.join(vendored_dirs)}), but debian/control has no "
+                "XS-Vendored-Sources-Rust field."
             ),
-            evidence_refs=["packaging-source:cargo_lock_present"],
+            evidence_refs=evidence_refs,
             action=(
-                "A Cargo.lock file is expected for reproducible dependency "
-                "tracking and refresh documentation, no matter whether the "
-                "dependencies are packaged or vendored."
+                "Add an accurate XS-Vendored-Sources-Rust field for the vendored "
+                "crates; dh-cargo-vendored-sources can generate and validate it."
             ),
         )
-    vendored_dirs = data.get("shipped_vendored_dirs", [])
-    if vendored_dirs:
-        statement = (
-            "This Rust package tracks its dependency set (packaged or vendored) "
-            "via a committed Cargo.lock file and ships a vendored tree "
-            f"({', '.join(vendored_dirs)}), so the vendored-build obligations apply."
-        )
-    else:
-        statement = (
-            "This Rust package tracks its dependency set (packaged or vendored) "
-            "via a committed Cargo.lock file; no shipped vendored directories "
-            "were detected, so the packaged-crate path applies."
+    if xs_vendored:
+        return Assessment(
+            statement=(
+                "This Rust package tracks vendored crate dependencies in XS-Vendored-Sources-Rust."
+            ),
+            evidence_refs=evidence_refs,
         )
     return Assessment(
-        statement=statement,
-        evidence_refs=[
-            "packaging-source:cargo_lock_present",
-            "packaging-source:shipped_vendored_dirs",
-        ],
+        statement=(
+            "No vendored Rust crate tree was detected, so no "
+            "XS-Vendored-Sources-Rust field is required; packaged dependencies "
+            "are surfaced separately through Built-Using/Static-Built-Using."
+        ),
+        evidence_refs=evidence_refs,
     )
 
 

@@ -502,8 +502,9 @@ RULE:   - the security team will provide updates to main for non-vendored
 RULE:     dependencies as per normal procedures (including e.g.,
 RULE:     sponsoring/coordinating uploads from teams/upstream projects, etc)
 RULE:   - the security team will perform no-change-rebuilds for all packages
-RULE:     listing an CVE-fixed package as Built-Using and coordinate testing
-RULE:     with the owning teams responsible for the rebuilt packages
+RULE:     listing an CVE-fixed package in Built-Using or Static-Built-Using
+RULE:     and coordinate testing with the owning teams responsible for the
+RULE:     rebuilt packages
 RULE:   - for packages that build using any `golang-*-dev` or packaged
 RULE:     `rust-<crate>` library packages:
 RULE:     - the owning team must state their commitment to test
@@ -548,10 +549,15 @@ RULE:   vendored builds apply (see the obligations above). In addition:
 RULE:   - The rules and checks for rust based packages are preliminary and might
 RULE:     change over time as the ecosystem matures and while
 RULE:     processing the first few rust based packages.
-RULE:   - It is expected rust builds will use dh-cargo so that a later switch
-RULE:     between vendored and packaged dependencies isn't too complex.
-RULE:   - The full dependency set (packaged or vendored) shall be tracked in a
-RULE:     Cargo.lock file. The tooling is described at:
+RULE:   - dh-cargo is recommended so that a later switch between vendored
+RULE:     and packaged dependencies isn't too complex. A custom build process
+RULE:     is acceptable when needed, but must populate the applicable metadata
+RULE:     correctly.
+RULE:   - Packaged crate dependencies shall be represented accurately in
+RULE:     Built-Using and Static-Built-Using; vendored crate dependencies
+RULE:     shall be represented accurately in XS-Vendored-Sources-Rust.
+RULE:     Cargo.lock is not required MIR dependency-tracking metadata.
+RULE:     The tooling is described at:
 RULE:     https://github.com/ubuntu/ubuntu-project-docs/blob/main/docs/MIR/mir-rust.md
 RULE:   - An example of how Rust dependency vendoring can be automated is
 RULE:     "s390-tools", isolating crates in a .orig-vendor.tar.xz tarball:
@@ -580,9 +586,9 @@ TODO-B:   of the release (including ESM).
 TODO-A: - This does not use vendored code
 TODO-B: - This package uses vendored go code tracked in go.sum as shipped in the
 TODO-B:   package, refreshing that code is outlined in debian/README.source
-TODO-C: - This package uses vendored rust code tracked in Cargo.lock as shipped,
-TODO-C:   in the package (at /usr/share/doc/<pkgname>/Cargo.lock - might be
-TODO-C:   compressed), refreshing that code is outlined in debian/README.source
+TODO-C: - This package uses vendored rust code tracked in
+TODO-C:   XS-Vendored-Sources-Rust in debian/control, refreshing that code is
+TODO-C:   outlined in debian/README.source
 TODO-D: - This package uses vendored code, refreshing that code is outlined
 TODO-D:   in debian/README.source
 
@@ -592,9 +598,14 @@ TODO-B:   updated to cover the vendored content
 
 TODO-A: - This package is not rust based
 TODO-B: - This package is rust based and builds against packaged rust
-TODO-B:   crates (including the rust team common libraries)
+TODO-B:   crates (including the rust team common libraries), tracked in
+TODO-B:   Built-Using/Static-Built-Using
 TODO-C: - This package is rust based and vendors its non-runtime dependencies,
-TODO-C:   the reasoning why packaging them was not feasible is outlined in this bug
+TODO-C:   tracked in XS-Vendored-Sources-Rust; the reasoning why packaging them
+TODO-C:   was not feasible is outlined in this bug
+TODO-D: - This package uses both packaged and vendored rust dependencies,
+TODO-D:   tracked respectively in Built-Using/Static-Built-Using and
+TODO-D:   XS-Vendored-Sources-Rust; the vendoring reasoning is outlined in this bug
 
 
 # -------- Recent-build

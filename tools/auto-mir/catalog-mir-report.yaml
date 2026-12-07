@@ -432,8 +432,9 @@ metadata:
   - "RULE:     dependencies as per normal procedures (including e.g.,"
   - "RULE:     sponsoring/coordinating uploads from teams/upstream projects, etc)"
   - "RULE:   - the security team will perform no-change-rebuilds for all packages"
-  - "RULE:     listing an CVE-fixed package as Built-Using and coordinate testing"
-  - "RULE:     with the owning teams responsible for the rebuilt packages"
+  - "RULE:     listing an CVE-fixed package in Built-Using or Static-Built-Using"
+  - "RULE:     and coordinate testing with the owning teams responsible for the"
+  - "RULE:     rebuilt packages"
   - "RULE:   - for packages that build using any `golang-*-dev` or packaged"
   - "RULE:     `rust-<crate>` library packages:"
   - "RULE:     - the owning team must state their commitment to test"
@@ -478,10 +479,15 @@ metadata:
   - "RULE:   - The rules and checks for rust based packages are preliminary and might"
   - "RULE:     change over time as the ecosystem matures and while"
   - "RULE:     processing the first few rust based packages."
-  - "RULE:   - It is expected rust builds will use dh-cargo so that a later switch"
-  - "RULE:     between vendored and packaged dependencies isn't too complex."
-  - "RULE:   - The full dependency set (packaged or vendored) shall be tracked in a"
-  - "RULE:     Cargo.lock file. The tooling is described at:"
+  - "RULE:   - dh-cargo is recommended so that a later switch between vendored"
+  - "RULE:     and packaged dependencies isn't too complex. A custom build process"
+  - "RULE:     is acceptable when needed, but must populate the applicable metadata"
+  - "RULE:     correctly."
+  - "RULE:   - Packaged crate dependencies shall be represented accurately in"
+  - "RULE:     Built-Using and Static-Built-Using; vendored crate dependencies"
+  - "RULE:     shall be represented accurately in XS-Vendored-Sources-Rust."
+  - "RULE:     Cargo.lock is not required MIR dependency-tracking metadata."
+  - "RULE:     The tooling is described at:"
   - "RULE:     https://github.com/ubuntu/ubuntu-project-docs/blob/main/docs/MIR/mir-rust.md"
   - "RULE:   - An example of how Rust dependency vendoring can be automated is"
   - "RULE:     \"s390-tools\", isolating crates in a .orig-vendor.tar.xz tarball:"
@@ -1392,10 +1398,10 @@ items:
   evaluator: vendored-maintenance-docs
   readiness: blocker
   adapters_required: [packaging-source]
-  template: "TODO-A: - This does not use vendored code\nTODO-B: - This package uses vendored go code tracked in go.sum as shipped in the\nTODO-B:   package, refreshing that code is outlined in debian/README.source\nTODO-C: - This package uses vendored rust code tracked in Cargo.lock as shipped,\nTODO-C:   in the package (at /usr/share/doc/<pkgname>/Cargo.lock - might be\nTODO-C:   compressed), refreshing that code is outlined in debian/README.source\nTODO-D: - This package uses vendored code, refreshing that code is outlined\nTODO-D:   in debian/README.source"
+  template: "TODO-A: - This does not use vendored code\nTODO-B: - This package uses vendored go code tracked in go.sum as shipped in the\nTODO-B:   package, refreshing that code is outlined in debian/README.source\nTODO-C: - This package uses vendored rust code tracked in\nTODO-C:   XS-Vendored-Sources-Rust in debian/control, refreshing that code is\nTODO-C:   outlined in debian/README.source\nTODO-D: - This package uses vendored code, refreshing that code is outlined\nTODO-D:   in debian/README.source"
 - id: REP-MAINT-008
   section: Maintenance/Owner
-  title: Built-Using surface
+  title: Built-Using/Static-Built-Using surface
   mode: deterministic
   evaluator: built-using-surface
   readiness: warning
@@ -1404,7 +1410,7 @@ items:
   template: 'TODO: - Built-Using/Static-Built-Using declared by the built binaries: TBD'
 - id: REP-MAINT-007
   section: Maintenance/Owner
-  title: Rust dependency sourcing and tracking
+  title: Rust dependency metadata
   mode: deterministic
   evaluator: rust-vendoring
   readiness: blocker
@@ -1413,7 +1419,7 @@ items:
     truthy: true
   adapters_required: [packaging-source]
   covers_rule_clauses: [maint-rust-vendoring]
-  template: "TODO-A: - This package is not rust based\nTODO-B: - This package is rust based and builds against packaged rust\nTODO-B:   crates (including the rust team common libraries)\nTODO-C: - This package is rust based and vendors its non-runtime dependencies,\nTODO-C:   the reasoning why packaging them was not feasible is outlined in this bug"
+  template: "TODO-A: - This package is not rust based\nTODO-B: - This package is rust based and builds against packaged rust\nTODO-B:   crates (including the rust team common libraries), tracked in\nTODO-B:   Built-Using/Static-Built-Using\nTODO-C: - This package is rust based and vendors its non-runtime dependencies,\nTODO-C:   tracked in XS-Vendored-Sources-Rust; the reasoning why packaging them\nTODO-C:   was not feasible is outlined in this bug\nTODO-D: - This package uses both packaged and vendored rust dependencies,\nTODO-D:   tracked respectively in Built-Using/Static-Built-Using and\nTODO-D:   XS-Vendored-Sources-Rust; the vendoring reasoning is outlined in this bug"
 - id: REP-MAINT-005
   section: Maintenance/Owner
   title: Recent build evidence
