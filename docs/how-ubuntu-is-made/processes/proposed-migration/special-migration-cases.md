@@ -124,7 +124,7 @@ sourcepackage/arch/release
 
 Only {code}`sourcepackage` is mandatory. The architecture and release can be omitted or set to {code}`all`, which applies the entry to all architectures or releases. For example, {code}`example-package` applies everywhere, while {code}`example-package/amd64/noble` applies only to that architecture and release.
 
-To request an entry, submit a merge proposal against [autopkgtest-package-configs](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs) with a rationale for the VM requirement. A Release Team member can merge the change. Retrigger the affected tests after it lands so that they run again in a VM.
+To request an entry, submit a merge proposal against [autopkgtest-package-configs](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs) with a rationale for the VM requirement. A Release Team member can merge the change. Re-trigger the affected tests after it lands so that they run again in a VM.
 
 
 (identify-the-testbed-from-the-log)=
