@@ -4,10 +4,6 @@
 ```{include} _mir-series.md
 ```
 
-
-
-
-
 Rust packages in main prefer to build against packaged Rust crates from the
 Ubuntu archive. The Rust toolchain team owns and maintains a growing set of
 common library packages for easy reuse, so the first package of a kind does
@@ -26,14 +22,25 @@ Dependencies built from packaged crates are tracked in `Built-Using` and
 `XS-Vendored-Sources-Rust`. `Cargo.lock` is not required as MIR
 dependency-tracking metadata.
 
-`dh-cargo` is recommended because it populates and validates this metadata. A
-custom build process is acceptable when needed, but it must populate the
+`dh-cargo` is recommended because it populates and validates this
+metadata - furthermore it would handle later updates to the handling
+automatically by just updating `dh-cargo` and a no change rebuild.
+
+A custom build process is acceptable when needed, but it must populate the
 applicable fields accurately as well.
 
+For packages that we sync from Debian which shall be in `main` that implies
+that they also need to follow either approach to end up with the correct
+metadata populated. That is not expected to a big conflict because the
+[Debian Rust team](https://rust-team.pages.debian.net/book/packaging-tools.html#dh-cargo-built-using)
+page already also the only slightly softer "should":
+  "Every package building Rust code should be annotated with Static-Built-Using information!"
+
 See [ubuntu-project-docs#872](https://github.com/ubuntu/ubuntu-project-docs/issues/872)
-for the background of this policy, and
-[`cpaelzer/ubuntu-mir#3`](https://github.com/cpaelzer/ubuntu-mir/pull/3) for
-some background on the original issue.
+for the background of this policy,
+[`cpaelzer/ubuntu-mir#3`](https://github.com/cpaelzer/ubuntu-mir/pull/3), and
+[`cpaelzer/ubuntu-mir#915`](https://github.com/ubuntu/ubuntu-project-docs/pull/915/changes#r4830450142)
+for more background.
 
 Additionally, Rust code that needs Transport Layer Security (TLS) {ref}`must use OpenSSL <rust-tls-requirements>`
 to ensure that system cryptography policies are followed.  This requirement will
