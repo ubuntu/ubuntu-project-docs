@@ -5828,8 +5828,8 @@ Catalog validation clean for both roles.
 
 - Promotion: yes
 - Context: [ubuntu-project-docs#872](https://github.com/ubuntu/ubuntu-project-docs/issues/872)
-  requested that rust code in main no longer *must* vendor its dependencies:
-  prefer Ubuntu rust packages, with vendoring accepted when the unpackaged
+  requested that Rust code in main no longer *must* vendor its dependencies:
+  prefer Ubuntu Rust packages, with vendoring accepted when the unpackaged
   dependency set cannot be packaged in the time available. The Ubuntu Rust
   toolchain team's common library set also means the first package of a kind
   should not have to own and MIR the whole dependency tree. Review feedback on
