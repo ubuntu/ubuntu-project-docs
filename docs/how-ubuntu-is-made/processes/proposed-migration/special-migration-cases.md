@@ -108,6 +108,48 @@ Changes to these lists can be merged by any Release Team member.
 See also [Give a package more time or more resources](https://autopkgtest-cloud.readthedocs.io/en/latest/administration.html#give-a-package-more-time-or-more-resources)
 
 
+(tests-that-require-a-virtual-machine)=
+## Tests that require a virtual machine
+
+A test can declare the {code}`isolation-machine` restriction in {file}`debian/tests/control` when it needs full machine isolation. On Ubuntu's autopkgtest infrastructure, this restriction alone does not select a VM. The source package must also be listed in [vm_packages](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs/tree/vm_packages). Currently, tests that require {code}`isolation-machine` are skipped if their source package is not listed; other tests in the package can still run.
+
+Packages listed in {file}`vm_packages` run their tests in LXD-managed VMs. This setting complements the DEP-8 restriction; it does not replace it. Use {file}`big_packages`, rather than {file}`vm_packages`, to request more resources.
+
+Entries use the following syntax:
+
+```none
+sourcepackage/arch/release
+```
+
+Only {code}`sourcepackage` is mandatory. The architecture and release can be omitted or set to {code}`all`, which applies the entry to all architectures or releases. For example, {code}`example-package` applies everywhere, while {code}`example-package/amd64/noble` applies only to that architecture and release.
+
+To request an entry, submit a merge proposal against [autopkgtest-package-configs](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs) with a rationale for the VM requirement. A Release Team member can merge the change. Retrigger the affected tests after it lands so that they run again in a VM.
+
+
+(identify-the-testbed-from-the-log)=
+### Identify the testbed from the log
+
+The beginning of an autopkgtest log records its command line. Both testbed types use the LXD runner.
+
+A default LXD container has no {code}`--vm` option, and its image name ends with the architecture:
+
+```{code}
+:class: codeblock-wrap
+
+autopkgtest [...] -- lxd [...] autopkgtest/ubuntu/tenacious/amd64 [...]
+```
+
+An LXD VM includes {code}`--vm`, and its image name ends in {code}`/vm`:
+
+```{code}
+:class: codeblock-wrap
+
+autopkgtest [...] -- lxd [...] --vm [...] autopkgtest/ubuntu/tenacious/amd64/vm [...]
+```
+
+See this [trace-cmd VM log](https://autopkgtest.ubuntu.com/results/autopkgtest-tenacious/tenacious/amd64/t/trace-cmd/20261206_075211_ca929@/log.gz) for a complete example.
+
+
 ## Disabling or skipping tests
 
 While failing tests should receive fixes to enable them to pass properly, sometimes this is not feasible or possible. In such extreme situations, it may be necessary to explicitly disable a test case or an entire test suite. For instance, if an unimportant package's test failure blocks a more important package from transitioning.
