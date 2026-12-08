@@ -12,8 +12,8 @@
    **Proposed migration** series, where archive test results can block package
    migration:
 
-   * :ref:`autopkgtest-regressions`
-   * :ref:`resolve-a-migration-issue`
+   * :ref:`autopkgtest-regressions` - how autopkgtest state appears as part of proposed-migration
+   * :ref:`resolve-a-migration-issue` - understand test logs and run with different dependencies
    * :ref:`Test framework timeouts and resources
-     <test-framework-timeouts-and-out-of-memory>`
-   * :ref:`tests-that-require-a-virtual-machine`
+     <test-framework-timeouts-and-out-of-memory>` - tune the allowed time, cpu and memory of a test
+   * :ref:`tests-that-require-a-virtual-machine` - tune the environment container or VM a test runs in
