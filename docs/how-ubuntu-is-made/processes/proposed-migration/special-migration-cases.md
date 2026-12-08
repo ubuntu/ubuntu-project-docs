@@ -92,6 +92,7 @@ See {ref}`generate-test-re-trigger-urls` for guidance on how to generate autopkg
 As with rebuilds, these re-triggers also require {term}`core dev` permissions, so if you're not yet a Core Dev, give the links to someone who is for assistance.
 
 
+(test-framework-timeouts-and-out-of-memory)=
 ## Test framework timeouts and out of memory
 
 The autopkgtest framework kills tests that run too long. In some cases, it makes sense to let a test run longer. Adding its source package to the [long_tests](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs/tree/long_tests) list increases the test, copy, and build timeouts.

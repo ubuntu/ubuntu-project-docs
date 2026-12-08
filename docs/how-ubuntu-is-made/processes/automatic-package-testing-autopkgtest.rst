@@ -3,6 +3,8 @@
 Automatic package testing: autopkgtest
 ======================================
 
+.. include:: _autopkgtest-series.rst
+
 The :term:`DEP-8` specification defines how to integrate automatic testing into packages. To integrate a test into a package, add the following files:
 
 :file:`debian/tests/control`

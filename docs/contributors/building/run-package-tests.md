@@ -1,6 +1,10 @@
 (how-to-run-package-tests)=
 # How to run package tests
 
+```{eval-rst}
+.. include:: /how-ubuntu-is-made/processes/_autopkgtest-series.rst
+```
+
 Packages have their own tests under `debian/tests`. Run those to ensure there are no regressions.
 
 We can have Launchpad do it against a PPA, or use an LXC container, or a VM to
