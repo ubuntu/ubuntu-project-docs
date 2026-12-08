@@ -67,7 +67,7 @@ rm: cannot remove '/var/cache/munin/www/localdomain/localhost.localdomain': Dire
 
 All autopkgtests follow this general format, although the output from different tests varies.
 
-Beyond "regular" test case failures like this one, autopkgtest failures also occur due to missing or incorrect dependencies, test framework timeouts, and other issues. See {ref}`autopkgtest-regressions` for details.
+Beyond "regular" test case failures like this one, autopkgtest failures also occur due to missing or incorrect dependencies, test framework timeouts, and other issues. See {ref}`autopkgtest-regressions` for regression interpretation and {ref}`special-migration-cases` for dependency, timeout, and other special cases.
 
 ### Anomalous autopkgtest logs
 
