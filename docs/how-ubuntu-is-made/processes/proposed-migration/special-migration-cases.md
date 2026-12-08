@@ -94,15 +94,16 @@ As with rebuilds, these re-triggers also require {term}`core dev` permissions, s
 
 ## Test framework timeouts and out of memory
 
-The autopkgtest framework kills tests that run too long. In some cases, it makes sense to configure autopkgtest to let the test run longer. This is done by setting the `long_tests` option.
+The autopkgtest framework kills tests that run too long. In some cases, it makes sense to let a test run longer. Adding its source package to the [long_tests](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs/tree/long_tests) list increases the test, copy, and build timeouts.
 
-Similarly, some tests may need more CPU or memory than in a standard worker. The `big_packages` option directs autopkgtest to run these on workers with more CPU and memory.
+Similarly, some tests need more CPU, memory, or disk space than a standard testbed provides. Adding the source package to the [big_packages](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs/tree/big_packages) list increases these limits and the test timeout:
 
-TODO: Add info from [Proposed Migration wiki](https://wiki.ubuntu.com/ProposedMigration#autopkgtests):
+* Default testbeds have 2 CPUs, 4 GiB of memory, and a 20 GiB root disk.
+* The larger testbeds have 4 CPUs, 8 GiB of memory, and a 100 GiB root disk.
 
-autopkgtest tests are run in ephemeral cloud instances as described on /AutopkgtestInfrastructure. The autopkgtests can be configured to run on different types of workers in https://code.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs. The `README.md` provides more details, but briefly, this repo specifies which VM worker should be used for a given autopkgtest execution. The big_packages file specifies packages which need more memory and CPU - by default tests run on something similar to an m1.small unit (1 vCPU and 1592 MiB Memory), while big_packages run on an m1.large (4 vCPU and 8192 Mib Memory) unit. The Debian Continuous Integration test environment runs tests on systems with 8G of memory so if a package is passing in Debian but not Ubuntu consider running the test with more memory. The list of packages in long_tests are passed an increased timeout value ('--timeout-test=40000') to autopkgtest. Additionally, any big_packages are passed '--timeout-test=20000'.
+Ubuntu's autopkgtest infrastructure now runs most tests in LXD containers instead of provisioning an ephemeral OpenStack VM for every test. Tests that need machine isolation can run in LXD-managed VMs, which use QEMU underneath. This change was made to improve efficiency and reliability; see [Rethinking autopkgtest](https://discourse.ubuntu.com/t/rethinking-autopkgtest-or-how-i-learned-to-stop-worrying-and-love-lxd/66737) and [Autopkgtest: a postmortem and prebirthem](https://discourse.ubuntu.com/t/autopkgtest-a-postmortem-and-prebirthem/84338) for background.
 
-Changes to ^ can be merged by any Release Team member.
+Changes to these lists can be merged by any Release Team member.
 
 See also [Give a package more time or more resources](https://autopkgtest-cloud.readthedocs.io/en/latest/administration.html#give-a-package-more-time-or-more-resources)
 
