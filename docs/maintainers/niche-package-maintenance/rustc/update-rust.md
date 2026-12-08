@@ -258,16 +258,11 @@ Since we [included all vendored dependencies](updating-rust-including-all-vendor
 
 In addition to the standard orig tarball containing all the upstream code, the Rust toolchain Ubuntu package also comes with an additional {term}`orig tarball` component called `vendor`. This tarball component contains _just_ the pruned vendored dependencies of the Rust toolchain.
 
-[`cargo-vendor-filterer`](https://crates.io/crates/cargo-vendor-filterer/) is used to generate a pruned vendor directory. It's recommended to download the `rustup` snap, use `rustup` to download the toolchain matching your target version, then install `cargo-vendor-filterer` for that Rust installation:
+[`cargo-vendor-filterer`](https://crates.io/crates/cargo-vendor-filterer/) is used to generate a pruned vendor directory. 
 
 ```none
-# snap install rustup
-$ rustup install <X.Y.Z>
-$ cargo +<X.Y.Z> install cargo-vendor-filterer
+$ sudo apt-get install cargo-vendor-filterer
 ```
-
-Make sure that `~/.cargo/bin` is in your `$PATH`, otherwise you won't be able to run `cargo-vendor-filterer`.
-
 
 (updating-rust-vendor-tarball-rule)=
 #### Vendor tarball rule
