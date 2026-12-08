@@ -103,10 +103,15 @@ available testbeds (schroot, LXD, QEMU, etc.) and the most common scenarios how
 to run your tests with ``autopkgtest``, e.g., with locally built binaries, locally
 modified tests, etc.
 
-The Ubuntu CI system uses the QEMU runner and runs the tests from the packages
-in the archive, with ``-proposed`` enabled. To reproduce the exact same
-environment, first install the necessary packages and add your user to the ``kvm``
-group (so that you can run the test commands without ``sudo``)::
+The Ubuntu CI system runs tests from the packages in the archive, with
+``-proposed`` enabled. Most tests run in LXD containers; tests requiring
+machine isolation use LXD-managed VMs backed by QEMU. See
+:ref:`Tests that require a virtual machine <tests-that-require-a-virtual-machine>`
+for details.
+
+The following example instead uses a local QEMU VM. First install the
+necessary packages and add your user to the ``kvm`` group (so that you can run
+the test commands without ``sudo``)::
 
         sudo apt install autopkgtest qemu-system qemu-utils autodep8
         sudo usermod -aG kvm $USER
@@ -127,7 +132,7 @@ Then run the tests for the downloaded ``libxml2`` source package using the creat
 
 The Ubuntu CI system runs tests with only selected packages from
 ``-proposed`` available (the package which caused the test to be run); to
-enable that, run::
+reproduce that package selection in the local VM, run::
 
         autopkgtest somepkg -U --apt-pocket=proposed=src:foo -- qemu autopkgtest-release-amd64.img
 
