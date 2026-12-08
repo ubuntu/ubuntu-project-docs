@@ -5,6 +5,8 @@ After a package has successfully built, the {term}`autopkgtest` infrastructure a
 
 This article explains common regression reasons.
 
+For test definitions, see {ref}`automatic-package-testing-autopkgtest`; for running tests locally or against a PPA, see {ref}`how-to-run-package-tests`.
+
 :::{admonition} **Proposed migration** series
 The {ref}`proposed-migration` article series explains the various migration failures and ways of investigating them.
 

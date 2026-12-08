@@ -92,19 +92,73 @@ See {ref}`generate-test-re-trigger-urls` for guidance on how to generate autopkg
 As with rebuilds, these re-triggers also require {term}`core dev` permissions, so if you're not yet a Core Dev, give the links to someone who is for assistance.
 
 
+(test-framework-timeouts-and-out-of-memory)=
 ## Test framework timeouts and out of memory
 
-The autopkgtest framework kills tests that run too long. In some cases, it makes sense to configure autopkgtest to let the test run longer. This is done by setting the `long_tests` option.
+Autopkgtest enforces separate timeouts for short operations, dependency installation, file copying, source builds, and each test. These are upper limits, not expected runtimes. The current defaults on amd64, armhf, ppc64el, and s390x, and the effect of adding a source package to the [long_tests](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs/tree/long_tests) list, are:
 
-Similarly, some tests may need more CPU or memory than in a standard worker. The `big_packages` option directs autopkgtest to run these on workers with more CPU and memory.
+| Option | Default | With {file}`long_tests` |
+|---|---:|---:|
+| {code}`--timeout-short` | 300 s (5 min) | Unchanged |
+| {code}`--timeout-install` | 3,000 s (50 min) | Unchanged |
+| {code}`--timeout-test` | 10,000 s (about 2 h 47 min) | 40,000 s (about 11 h 7 min) |
+| {code}`--timeout-copy` | 900 s (15 min) | Unchanged |
+| {code}`--timeout-build` | 20,000 s (about 5 h 33 min) | 40,000 s (about 11 h 7 min) |
 
-TODO: Add info from [Proposed Migration wiki](https://wiki.ubuntu.com/ProposedMigration#autopkgtests):
+On riscv64, all these limits are four times as large. See {manpage}`autopkgtest(1)` for the precise meaning of each option.
 
-autopkgtest tests are run in ephemeral cloud instances as described on /AutopkgtestInfrastructure. The autopkgtests can be configured to run on different types of workers in https://code.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs. The `README.md` provides more details, but briefly, this repo specifies which VM worker should be used for a given autopkgtest execution. The big_packages file specifies packages which need more memory and CPU - by default tests run on something similar to an m1.small unit (1 vCPU and 1592 MiB Memory), while big_packages run on an m1.large (4 vCPU and 8192 Mib Memory) unit. The Debian Continuous Integration test environment runs tests on systems with 8G of memory so if a package is passing in Debian but not Ubuntu consider running the test with more memory. The list of packages in long_tests are passed an increased timeout value ('--timeout-test=40000') to autopkgtest. Additionally, any big_packages are passed '--timeout-test=20000'.
+Similarly, some tests need more CPU, memory, or disk space than a standard testbed provides. Adding the source package to the [big_packages](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs/tree/big_packages) list increases these limits and the test timeout:
 
-Changes to ^ can be merged by any Release Team member.
+* Default testbeds have 2 CPUs, 4 GiB of memory, and a 20 GiB root disk.
+* The larger testbeds have 4 CPUs, 8 GiB of memory, and a 100 GiB root disk.
+
+Ubuntu's autopkgtest infrastructure now runs most tests in LXD containers instead of provisioning an ephemeral OpenStack VM for every test. Tests that need machine isolation can run in LXD-managed VMs, which use QEMU underneath. This change was made to improve efficiency and reliability; see [Rethinking autopkgtest](https://discourse.ubuntu.com/t/rethinking-autopkgtest-or-how-i-learned-to-stop-worrying-and-love-lxd/66737) and [Autopkgtest: a postmortem and prebirthem](https://discourse.ubuntu.com/t/autopkgtest-a-postmortem-and-prebirthem/84338) for background.
+
+Changes to these lists can be merged by any Release Team member.
 
 See also [Give a package more time or more resources](https://autopkgtest-cloud.readthedocs.io/en/latest/administration.html#give-a-package-more-time-or-more-resources)
+
+
+(tests-that-require-a-virtual-machine)=
+## Tests that require a virtual machine
+
+A test can declare the {code}`isolation-machine` restriction in {file}`debian/tests/control` when it needs full machine isolation. On Ubuntu's autopkgtest infrastructure, this restriction alone does not select a VM. The source package must also be listed in [vm_packages](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs/tree/vm_packages). Currently, tests that require {code}`isolation-machine` are skipped if their source package is not listed; other tests in the package can still run.
+
+Packages listed in {file}`vm_packages` run their tests in LXD-managed VMs. This setting complements the DEP-8 restriction; it does not replace it. Use {file}`big_packages`, rather than {file}`vm_packages`, to request more resources.
+
+Entries use the following syntax:
+
+```none
+sourcepackage/arch/release
+```
+
+Only {code}`sourcepackage` is mandatory. The architecture and release can be omitted or set to {code}`all`, which applies the entry to all architectures or releases. For example, {code}`example-package` applies everywhere, while {code}`example-package/amd64/noble` applies only to that architecture and release.
+
+To request an entry, submit a merge proposal against [autopkgtest-package-configs](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs) with a rationale for the VM requirement. A Release Team member can merge the change. Re-trigger the affected tests after it lands so that they run again in a VM.
+
+
+(identify-the-testbed-from-the-log)=
+### Identify the testbed from the log
+
+The beginning of an autopkgtest log records its command line. Both testbed types use the LXD runner.
+
+A default LXD container has no {code}`--vm` option, and its image name ends with the architecture:
+
+```{code}
+:class: codeblock-wrap
+
+autopkgtest [...] -- lxd [...] autopkgtest/ubuntu/tenacious/amd64 [...]
+```
+
+An LXD VM includes {code}`--vm`, and its image name ends in {code}`/vm`:
+
+```{code}
+:class: codeblock-wrap
+
+autopkgtest [...] -- lxd [...] --vm [...] autopkgtest/ubuntu/tenacious/amd64/vm [...]
+```
+
+See this [trace-cmd VM log](https://autopkgtest.ubuntu.com/results/autopkgtest-tenacious/tenacious/amd64/t/trace-cmd/20261206_075211_ca929@/log.gz) for a complete example.
 
 
 ## Disabling or skipping tests
