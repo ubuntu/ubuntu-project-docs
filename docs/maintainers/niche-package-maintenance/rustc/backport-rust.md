@@ -68,6 +68,8 @@ So far we have assumed that there is _some_ previous version of the Rust compile
 
 ## Reference
 
+:::{div} rustc-subst-skip
+
 From now on, `<X.Y>` and `<X.Y.Z>` refer to the Rust version number you're backporting.
 
 `<X.Y_old>` and `<X.Y.Z_old>` refer to the Rust version number before the version you're backporting.
@@ -89,6 +91,8 @@ For example, if you were backporting `rustc-1.82` to Jammy...
 `<lpuser>` refers to your Launchpad username.
 
 `<lp_bug_number>` refers to the bug number on Launchpad requesting this backport (if applicable).
+
+:::
 
 ```{include} common/local-repo-setup.md
 

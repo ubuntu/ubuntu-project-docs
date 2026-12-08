@@ -13,7 +13,11 @@ distribution. The documentation is structured into three pillars:
 
 ## Publishing
 
-The documentation is published using Sphinx and hosted on Read the Docs: [![Documentation Status](https://app.readthedocs.com/projects/canonical-ubuntu-projectubuntu/badge/?version=latest)](https://app.readthedocs.com/projects/canonical-ubuntu-projectubuntu/badge/?version=latest)
+The documentation is published using Sphinx and hosted on Read the Docs: [![Documentation Status](https://app.readthedocs.com/projects/canonical-ubuntu-projectubuntu/badge/?version=latest)](https://app.readthedocs.com/projects/canonical-ubuntu-projectubuntu/badge/?version=latest)
+
+## Interactive features
+
+A small number of pages ship client-side JavaScript for reader conveniences. Currently, the [`rustc` packaging](https://ubuntu.com/project/docs/maintainers/niche-package-maintenance/rustc/) guides include a "Fill in your values" panel (see `docs/_static/js/rustc_substitution.js`): it substitutes generic placeholders such as `<X.Y>` and `<release>` with reader-supplied values, stored in the reader's browser only. With JavaScript disabled the pages render exactly as before, so the canonical placeholders remain the source of truth for search and `llms.txt`.
 
 ## Contributing
 

@@ -32,3 +32,47 @@ pre.mermaid svg {
     font-size: smaller;
 }
 
+
+/* "Fill in your values" panel for the rustc docs (rustc_substitution.js) */
+details.rustc-subst-panel {
+    border: 1px solid var(--color-foreground-secondary);
+    border-radius: 4px;
+    padding: 0.5rem 1rem;
+    margin-bottom: 1rem;
+}
+
+details.rustc-subst-panel > summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+details.rustc-subst-panel .rustc-subst-panel-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+details.rustc-subst-panel label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+details.rustc-subst-panel input,
+details.rustc-subst-panel select {
+    padding: 0.25rem 0.5rem;
+}
+
+details.rustc-subst-panel .rustc-subst-panel-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+details.rustc-subst-panel .rustc-subst-panel-note {
+    grid-column: 1 / -1;
+    font-size: 0.85em;
+    color: var(--color-foreground-secondary);
+    margin: 0;
+}
