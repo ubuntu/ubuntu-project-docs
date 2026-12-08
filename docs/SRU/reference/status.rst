@@ -14,20 +14,20 @@ are listed in pipeline order.
 
 -  **Pending sponsorship**: `general sponsorship
    queue <http://sponsoring-reports.ubuntu.com/general.html>`__.
--  **Pending accept:** package updates awaiting review for:
+-  **Pending accept:** package updates awaiting SRU team review sit in
+   the "Unapproved" upload queue of each series. Replace ``<series>``
+   with the release codename in lowercase (for example, ``noble`` or
+   ``jammy``):
 
-   -  `Ubuntu 24.04 LTS "Noble
-      Numbat" <https://launchpad.net/ubuntu/noble/+queue?queue_state=1&queue_text=>`__
-   -  `Ubuntu 22.04 LTS "Jammy
-      Jellyfish" <https://launchpad.net/ubuntu/jammy/+queue?queue_state=1&queue_text=>`__
-   -  `Ubuntu 20.04 LTS "Focal
-      Fossa" <https://launchpad.net/ubuntu/focal/+queue?queue_state=1&queue_text=>`__
-   -  (edit the URL for other series)
+   ``https://launchpad.net/ubuntu/<series>/+queue?queue_state=1``
+
+   For example, the `Noble (Ubuntu 24.04 LTS) queue
+   <https://launchpad.net/ubuntu/noble/+queue?queue_state=1>`__.
 
 -  **Pending release:** `package updates that are accepted and pending
-   QA <https://ubuntu-archive-team.ubuntu.com/pending-sru.html>`__. This
-   also has an "Upload queue status" section which links to all stable
-   review queues (as directly linked above).
+   QA <https://ubuntu-archive-team.ubuntu.com/pending-sru.html>`__. Its
+   "Upload queue status" section links to the review queue of every
+   supported series.
 -  **After release:** `phased update
    status <http://people.canonical.com/~ubuntu-archive/phased-updates.html>`__
    displays the Phased-Update-Percentage of packages in the -proposed
