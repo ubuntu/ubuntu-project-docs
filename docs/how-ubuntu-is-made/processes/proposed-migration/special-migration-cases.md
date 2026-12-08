@@ -95,7 +95,17 @@ As with rebuilds, these re-triggers also require {term}`core dev` permissions, s
 (test-framework-timeouts-and-out-of-memory)=
 ## Test framework timeouts and out of memory
 
-The autopkgtest framework kills tests that run too long. In some cases, it makes sense to let a test run longer. Adding its source package to the [long_tests](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs/tree/long_tests) list increases the test, copy, and build timeouts.
+Autopkgtest enforces separate timeouts for short operations, dependency installation, file copying, source builds, and each test. These are upper limits, not expected runtimes. The current defaults on amd64, armhf, ppc64el, and s390x, and the effect of adding a source package to the [long_tests](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs/tree/long_tests) list, are:
+
+| Option | Default | With {file}`long_tests` |
+|---|---:|---:|
+| {code}`--timeout-short` | 300 s (5 min) | Unchanged |
+| {code}`--timeout-install` | 3,000 s (50 min) | Unchanged |
+| {code}`--timeout-test` | 10,000 s (about 2 h 47 min) | 40,000 s (about 11 h 7 min) |
+| {code}`--timeout-copy` | 900 s (15 min) | Unchanged |
+| {code}`--timeout-build` | 20,000 s (about 5 h 33 min) | 40,000 s (about 11 h 7 min) |
+
+On riscv64, all these limits are four times as large. See {manpage}`autopkgtest(1)` for the precise meaning of each option.
 
 Similarly, some tests need more CPU, memory, or disk space than a standard testbed provides. Adding the source package to the [big_packages](https://git.launchpad.net/~ubuntu-release/autopkgtest-cloud/+git/autopkgtest-package-configs/tree/big_packages) list increases these limits and the test timeout:
 
