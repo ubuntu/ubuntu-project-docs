@@ -193,9 +193,14 @@ package, to list all current daily images containing a specified package or to
 determine whether the specified package is seeded or not.
 ```
 
-This freeze allows the Release Team to fix package inconsistencies or critical
-bugs quickly and in an isolated manner. Once the beta release is shipped, we
-roll back to {ref}`feature-freeze` and {ref}`user-interface-freeze` status.
+During Beta Freeze, migration of seeded packages from `-proposed` is also
+blocked using Britney hints. This allows the Release Team to fix package
+inconsistencies or critical bugs quickly and in an isolated manner.
+
+Once the beta release is shipped, the migration block is lifted, but the upload
+queue remains frozen until the final release. Uploads of seeded packages still
+require approval from the Release Team, and the {ref}`feature-freeze` and
+{ref}`user-interface-freeze` remain in effect.
 
 
 (kernel-freeze)=
