@@ -12,23 +12,23 @@ phasing. They are the practical status check for the
 :ref:`SRU pipeline <explanation-sru-pipeline>`, and the entries below
 are listed in pipeline order.
 
--  **Pending sponsorship**: `general sponsorship
+-  **Pending sponsorship:** `general sponsorship
    queue <http://sponsoring-reports.ubuntu.com/general.html>`__.
 -  **Pending accept:** package updates awaiting SRU team review sit in
    the "Unapproved" upload queue of each series. Replace ``<series>``
-   with the release codename in lowercase (for example, ``noble`` or
-   ``jammy``):
+   with the release codename in lowercase:
 
    ``https://launchpad.net/ubuntu/<series>/+queue?queue_state=1``
 
    For example, the `Noble (Ubuntu 24.04 LTS) queue
    <https://launchpad.net/ubuntu/noble/+queue?queue_state=1>`__.
 
--  **Pending release:** `package updates that are accepted and pending
-   QA <https://ubuntu-archive-team.ubuntu.com/pending-sru.html>`__. Its
+-  **Pending release:** the `Pending SRU Report
+   <https://ubuntu-archive-team.ubuntu.com/pending-sru.html>`__ tracks
+   package updates that are accepted and pending QA. Its
    "Upload queue status" section links to the review queue of every
    supported series.
 -  **After release:** `phased update
    status <http://people.canonical.com/~ubuntu-archive/phased-updates.html>`__
    displays the Phased-Update-Percentage of packages in the -proposed
-   repository for releases and any regressions detected in that package.
+   repository for releases and any regressions detected in those packages.
