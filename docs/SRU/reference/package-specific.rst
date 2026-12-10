@@ -564,6 +564,34 @@ This stable release exception `has been
 approved <https://github.com/ubuntu/ubuntu-project-docs/pull/314>`__ by
 RobieBasak for the SRU team as of 2026-01-22.
 
+Golang
+~~~~~~
+
+Point-release updates for upstream-supported ``golang-X.Y`` series (the
+two most recent major releases, ``N`` and ``N-1``) follow the standard
+new upstream microrelease requirements and the `Toolchain Updates`_
+procedure (building first in the `Go updates PPA
+<https://launchpad.net/~ubuntu-toolchain-r/+archive/ubuntu/golang-sru>`__
+before binary-copying into ``-proposed``).
+
+When filing SRU tracking bugs for ``golang-X.Y`` point releases, note
+the following:
+
+* **Upstream release and compatibility policy:** Upstream Go publishes
+  point releases roughly monthly containing targeted security and
+  critical bug fixes, under the `Go release policy
+  <https://go.dev/doc/devel/release>`__ and the `Go 1 compatibility
+  promise <https://go.dev/doc/go1compat>`__.
+* **Upstream QA:** Upstream changes are tested through Go's continuous
+  integration infrastructure (`LUCI
+  <https://ci.chromium.org/p/golang>`__) before release.
+* **Ubuntu validation:** Package builds run the upstream test suite
+  (``run.bash``), and uploads are verified via ``autopkgtest``
+  before promotion.
+* **Static linking:** Go binaries are statically linked, so dependent
+  archive packages must be rebuilt against the updated ``golang-X.Y``
+  toolchain to pick up runtime or standard-library fixes.
+
 GRUB
 ~~~~
 
@@ -749,7 +777,7 @@ released into both pockets.
 Toolchains:
 
 * Java: `Java updates PPA <https://launchpad.net/~openjdk-r/+archive/ubuntu/ppa>`__
-* Go: `Go updates PPA <https://launchpad.net/~ubuntu-toolchain-r/+archive/ubuntu/golang>`__
+* Go: `Go updates PPA <https://launchpad.net/~ubuntu-toolchain-r/+archive/ubuntu/golang-sru>`__
 * Python: `Python updates PPA <https://launchpad.net/~ubuntu-toolchain-r/+archive/ubuntu/python>`__
 
 Crash And Makedumpfile
