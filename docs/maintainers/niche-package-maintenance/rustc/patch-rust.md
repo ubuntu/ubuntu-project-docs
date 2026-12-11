@@ -81,11 +81,24 @@ As an example, let's assume you are patching `rustc-1.94` ({term}`upstream` vers
 Just like the Foundations Rust repository, set up a parent directory, then clone
 the versioned package repository:
 
-```none
-$ mkdir rustc-<X.Y>
-$ cd rustc-<X.Y>
-$ git-ubuntu clone rustc-<X.Y>
-$ cd rustc-<X.Y>
+<!-- TODO(Ruan): Verify the :dir: chain here — I split the original `cd`-laden block into separate terminal blocks so each declares its working directory. The paths assume the git-ubuntu clone lands at ~/rustc-<X.Y>/rustc-<X.Y>. -->
+```{terminal}
+:copy:
+:dir: ~
+:user: dev
+:host: ubuntu
+
+mkdir rustc-<X.Y>
+cd rustc-<X.Y>
+```
+
+```{terminal}
+:copy:
+:dir: ~/rustc-<X.Y>
+:user: dev
+:host: ubuntu
+
+git-ubuntu clone rustc-<X.Y>
 ```
 
 Inspect `debian/changelog` and make sure the most recent {term}`changelog` entry
@@ -94,14 +107,25 @@ version matches the version in the archive.
 After that, get the current {term}`orig tarball` from the archive, so you are
 able to build the package locally:
 
-```none
-$ git-ubuntu export-orig
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc-<X.Y>/rustc-<X.Y>
+:user: dev
+:host: ubuntu
+
+git-ubuntu export-orig
 ```
 
 Create your own new branch referencing the Launchpad bug you're fixing:
 
-```none
-$ git checkout -b lp<lp_bug_number>
+```{terminal}
+:copy:
+:dir: ~/rustc-<X.Y>/rustc-<X.Y>
+:user: dev
+:host: ubuntu
+
+git checkout -b lp<lp_bug_number>
 ```
 
 :::{attention}
@@ -183,8 +207,14 @@ Once you are satisfied with your changes, upload the package.
 
 First, push your changes to your personal branch:
 
-```none
-$ git push <lpuser>
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc-<X.Y>/rustc-<X.Y>
+:user: dev
+:host: ubuntu
+
+git push <lpuser>
 ```
 
 Then, go to your personal repository list at
@@ -203,16 +233,27 @@ You must add your changes to the rich Git history of the Foundations repo.
 First, go to your `git-ubuntu` repo, switch to the `ubuntu/devel` branch, and
 ensure it's synced with the archive:
 
-```none
-$ git checkout ubuntu/devel
-$ git pull
+```{terminal}
+:copy:
+:dir: ~/rustc-<X.Y>/rustc-<X.Y>
+:user: dev
+:host: ubuntu
+
+git checkout ubuntu/devel
+git pull
 ```
 
 Then, create a series of patches for each commit you added since the last
 version published in the archive:
 
-```none
-$ git format-patch pkg/import/<version_string_before_your_changes>..
+<!-- TODO(Ruan): Run this and paste the real output (the list of generated patch files). -->
+```{terminal}
+:copy:
+:dir: ~/rustc-<X.Y>/rustc-<X.Y>
+:user: dev
+:host: ubuntu
+
+git format-patch pkg/import/<version_string_before_your_changes>..
 ```
 
 This command generates a series of numbered patches, which you can then apply
@@ -222,28 +263,50 @@ Go to the Foundations Rust repository working tree you
 {ref}`set up earlier <foundations-rust-repo-setup>` and switch to the
 appropriate `merge` branch:
 
-```none
-$ git checkout merge-<X.Y>
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git checkout merge-<X.Y>
 ```
 
 Then, apply each patch to the branch in numerical order:
 
-```none
-$ git am <path_to_git_ubuntu_repo>/rustc-<X.Y>/rustc-<X.Y>/0001-<patch_name>.patch
-$ git am <path_to_git_ubuntu_repo>/rustc-<X.Y>/rustc-<X.Y>/0002-<patch_name>.patch
+<!-- TODO(Ruan): Run this and paste the real output. Verify the :dir: — it should be the Foundations repo root, with <path_to_git_ubuntu_repo> pointing at your git-ubuntu clone. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git am <path_to_git_ubuntu_repo>/rustc-<X.Y>/rustc-<X.Y>/0001-<patch_name>.patch
+git am <path_to_git_ubuntu_repo>/rustc-<X.Y>/rustc-<X.Y>/0002-<patch_name>.patch
 [...]
 ```
 
 Once every patch has been applied, update both your personal remote and the
 general Foundations remote:
 
-```none
-$ git push <lpuser>
-$ git push <foundations>
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git push <lpuser>
+git push <foundations>
 ```
 
 Finally, delete the patches you generated from your `git-ubuntu` repo:
 
-```none
-$ rm <path_to_git_ubuntu_repo>/rustc-<X.Y>/rustc-<X.Y>/00*
+```{terminal}
+:copy:
+:dir: ~/rustc-<X.Y>/rustc-<X.Y>
+:user: dev
+:host: ubuntu
+
+rm <path_to_git_ubuntu_repo>/rustc-<X.Y>/rustc-<X.Y>/00*
 ```

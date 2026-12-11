@@ -8,14 +8,14 @@ Since the Debian build tools generate files in the parent directory of your pack
 
 Clone the repository inside an existing `rustc` directory so your file structure looks like the following:
 
-```none
+```text
 rustc
 ├── rustc
-│   ├── [...]
-│   ├── Cargo.lock
-│   ├── Cargo.toml
-│   ├── debian
-│   └── [...]
+│   ├── [...]
+│   ├── Cargo.lock
+│   ├── Cargo.toml
+│   ├── debian
+│   └── [...]
 ├── rustc-<...>.orig.tar.xz
 └── rustc-<...>.orig-vendor.tar.xz
 ```
@@ -28,14 +28,26 @@ The main repository for _all_ versioned Rust toolchain packages is the Foundatio
 
 Clone the Foundations Git repository within your existing parent directory:
 
-```none
-$ git clone git+ssh://<lpuser>@git.launchpad.net/~canonical-foundations/ubuntu/+source/rustc
+<!-- TODO(Ruan): Run this and paste the real clone output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc
+:user: dev
+:host: ubuntu
+
+git clone git+ssh://<lpuser>@git.launchpad.net/~canonical-foundations/ubuntu/+source/rustc
 ```
 
 Then, create your own personal Git repository on Launchpad:
 
-```none
-$ git remote add <lpuser> git+ssh://<lpuser>@git.launchpad.net/~<lpuser>/ubuntu/+source/rustc
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+git remote add <lpuser> git+ssh://<lpuser>@git.launchpad.net/~<lpuser>/ubuntu/+source/rustc
 ```
 
 Generally, it's recommended to use your personal Git repository as a remote backup throughout the process — the update procedure involves multiple rebases, so it's best to wait pushing to the Foundations repository until you're done.

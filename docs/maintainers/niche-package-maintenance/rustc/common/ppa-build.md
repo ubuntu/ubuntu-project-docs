@@ -8,20 +8,38 @@ If this is your first PPA upload for this Rust version, you can create a new PPA
 
 New versioned Rust package:
 
-```none
-$ ppa create rustc-<X.Y>-merge
+<!-- TODO(Ruan): Run this and paste the real output (the Launchpad URL it returns). -->
+```{terminal}
+:copy:
+:dir: ~
+:user: dev
+:host: ubuntu
+
+ppa create rustc-<X.Y>-merge
 ```
 
 Rust backport:
 
-```none
-$ ppa create rustc-<X.Y>-<release>
+<!-- TODO(Ruan): Run this and paste the real output (the Launchpad URL it returns). -->
+```{terminal}
+:copy:
+:dir: ~
+:user: dev
+:host: ubuntu
+
+ppa create rustc-<X.Y>-<release>
 ```
 
 Rust patch:
 
-```none
-$ ppa create rustc-<X.Y>-lp<lp_bug_number>
+<!-- TODO(Ruan): Run this and paste the real output (the Launchpad URL it returns). -->
+```{terminal}
+:copy:
+:dir: ~
+:user: dev
+:host: ubuntu
+
+ppa create rustc-<X.Y>-lp<lp_bug_number>
 ```
 
 The command should return a URL leading to the PPA. You must go to that Launchpad URL and do two things:
@@ -46,8 +64,14 @@ Next, add a temporary changelog entry, appending `~ppa<N>` to your version numbe
 `<N>` is just the number of the upload. You may have to fix something and re-upload to this PPA, so you should use `~ppa1` for your first PPA upload, `~ppa2` for your second, etc.
 :::
 
-```none
-$ dch -bv <X.Y.Z>+dfsg-0ubuntu1\~ppa<N> \
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+dch -bv <X.Y.Z>+dfsg-0ubuntu1\~ppa<N> \
     --distribution "<release>" \
     "PPA upload"
 ```
@@ -56,28 +80,50 @@ $ dch -bv <X.Y.Z>+dfsg-0ubuntu1\~ppa<N> \
 
 [Make sure that your source directory is clean](updating-rust-clean-build) (especially `debian/files`), then build the source package:
 
-```none
-$ dpkg-buildpackage -S -I -i -nc -d -sa
+<!-- TODO(Ruan): Run this and paste the real output. -->
+```{terminal}
+:copy:
+:dir: ~/rustc/rustc
+:user: dev
+:host: ubuntu
+
+dpkg-buildpackage -S -I -i -nc -d -sa
 ```
 
 Finally, upload the newly-created source package.
 
 New versioned Rust package:
 
-```none
-$ dput ppa:<lpname>/rustc-<X.Y>-merge <path_to_source_changes>
+<!-- TODO(Ruan): Run this and paste the real output. Verify the :dir: — it depends on where the .changes file lands relative to where you run dput. -->
+```{terminal}
+:copy:
+:dir: ~/rustc
+:user: dev
+:host: ubuntu
+
+dput ppa:<lpname>/rustc-<X.Y>-merge <path_to_source_changes>
 ```
 
 Rust backport:
 
-```none
-$ dput ppa:<lpname>/rustc-<X.Y>-<release> <path_to_source_changes>
+```{terminal}
+:copy:
+:dir: ~/rustc
+:user: dev
+:host: ubuntu
+
+dput ppa:<lpname>/rustc-<X.Y>-<release> <path_to_source_changes>
 ```
 
 Rust patch:
 
-```none
-$ dput ppa:<lpname>/rustc-<X.Y>-lp<lp_bug_number> <path_to_source_changes>
+```{terminal}
+:copy:
+:dir: ~/rustc
+:user: dev
+:host: ubuntu
+
+dput ppa:<lpname>/rustc-<X.Y>-lp<lp_bug_number> <path_to_source_changes>
 ```
 
 The PPA will then build the Rust package for all architectures supported by Ubuntu. These builds will highlight any architecture-specific build failures.

@@ -98,8 +98,14 @@ Putting the patch in a central location made it easy to apply over any bugged ve
 
 To apply a patch, make sure that your local clone of `rustc-debian` is up-to-date, and then run:
 
-```none
-$ git am path/to/rustc-debian/menu/prevent-duplicate-dh-auto-build.patch
+<!-- TODO(Ruan): Run this and paste the real output. Verify the :dir: — it should be wherever you keep the `rustc-debian` clone, not the `rustc` package root. -->
+```{terminal}
+:copy:
+:dir: ~/rustc-debian
+:user: dev
+:host: ubuntu
+
+git am path/to/rustc-debian/menu/prevent-duplicate-dh-auto-build.patch
 ```
 
 `git am` takes a `.patch` file and applies it as a commit.
@@ -121,6 +127,7 @@ First, create your commit like any other commit.
 Then run:
 
 ```{terminal}
+:copy:
 :user: dev
 :host: ubuntu
 :dir: ~
