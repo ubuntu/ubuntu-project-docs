@@ -756,7 +756,7 @@ When you refresh the patch and pop everything off again, the patch diff should l
 
 You can now {ref}`regenerate the orig-vendor tarball <rust-generating-the-orig-vendor-tarball>`, which should now include the upstream `libgit2` source in `vendor/libgit2-sys-<version>/libgit2`.
 
-To speed up that process slightly, you can copy in only the new `libgit2` files instead of re-filtering the entire `vendor` directory:
+To speed up that process slightly, copy in only the new `libgit2` files instead of re-filtering the entire `vendor` directory:
 
 ```none
 $ cp -ra ../rustc-<X.Y.Z>-src/vendor/libgit2-sys-*/ vendor/
