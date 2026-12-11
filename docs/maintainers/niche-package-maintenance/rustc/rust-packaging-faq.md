@@ -228,8 +228,9 @@ For more background, see the [Rust compiler development guide on bootstrapping](
 
 ## Why do some Rust packages bundle in their cargo dependencies' source code?
 
-If the package targets `main`, the {ref}`MIR policy for Rust <mir-rust>` requires that all Rust dependencies be {term}`vendored <vendored dependency>` rather than pulled from individually packaged crates.
-See the {ref}`MIR Rust page <mir-rust>` for how to set up vendoring.
+For packages targeting `main`, the {ref}`MIR policy for Rust <mir-rust>` prefers individually packaged crates where feasible.
+{term}`Vendoring <vendored dependency>` is an accepted fallback when the unpackaged dependencies cannot be packaged in the time available; the vendored-build obligations then apply.
+See the {ref}`MIR Rust page <mir-rust>` for the sourcing policy, the required dependency metadata, and how to set up vendoring when it is needed.
 
 ## Why doesn't the `rustc` packaging use the `git-ubuntu` workflow?
 

@@ -2624,6 +2624,8 @@ def test_parse_source_control_fields_handles_continuations():
     control = """Source: libfoo
 Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
 Homepage: https://example.test/libfoo
+XS-Vendored-Sources-Rust: crate-one@1.0,
+ crate-two@2.0
 Description: useful library
  with additional context
 
@@ -2635,6 +2637,7 @@ Architecture: any
 
     assert fields["maintainer"].startswith("Ubuntu Developers")
     assert fields["description"] == "useful library with additional context"
+    assert fields["xs_vendored_sources_rust"] == "crate-one@1.0, crate-two@2.0"
 
 
 def test_parse_debconf_templates_extracts_declared_metadata():

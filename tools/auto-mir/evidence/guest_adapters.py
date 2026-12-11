@@ -250,6 +250,7 @@ def _parse_source_control_fields(debian_control: str) -> dict[str, str]:
     return {
         "maintainer": fields.get("maintainer", ""),
         "description": fields.get("description", ""),
+        "xs_vendored_sources_rust": fields.get("xs-vendored-sources-rust", ""),
     }
 
 
@@ -597,6 +598,7 @@ def _derive_packaging_facts(
         "is_library_package": is_library_package,
         "source_maintainer": source_fields["maintainer"],
         "source_description": source_fields["description"],
+        "xs_vendored_sources_rust": source_fields["xs_vendored_sources_rust"],
         "debconf_templates": debconf_templates,
         "debian_rules_overrides": debian_rules_overrides,
         "service_files": service_files,
@@ -669,6 +671,7 @@ def collect_packaging_source(ctx: RunContext) -> dict:
             "cargo_lock_present": language_markers["cargo_lock_present"],
             "debian_rules": control_files["debian_rules"],
             "debian_control": control_files["debian_control"],
+            "xs_vendored_sources_rust": packaging_facts["xs_vendored_sources_rust"],
             "vendor_dir_names": language_markers["vendor_dir_names"],
             "file_listing": language_markers["file_listing"],
         }
@@ -709,6 +712,7 @@ def collect_packaging_source(ctx: RunContext) -> dict:
         "debian_source_format": control_files["debian_source_format"],
         "source_maintainer": packaging_facts["source_maintainer"],
         "source_description": packaging_facts["source_description"],
+        "xs_vendored_sources_rust": packaging_facts["xs_vendored_sources_rust"],
         "debconf_templates": packaging_facts["debconf_templates"],
         "debian_rules_overrides": packaging_facts["debian_rules_overrides"],
         "service_files": packaging_facts["service_files"],

@@ -1259,25 +1259,7 @@ def test_vendored_maintenance_question_asked_with_vendored_code(tmp_path):
     assert by_id["REP-MAINT-003"].state == StatementState.RESOLVED
 
 
-def test_rust_vendoring_ok_when_cargo_lock_present():
-    from reporter.evaluator import _rust_vendoring
-
-    ctx = SimpleNamespace(
-        evidence={
-            "adapters": {
-                "packaging-source": {"status": "ok", "cargo_lock_present": True},
-            }
-        }
-    )
-    assessment = _rust_vendoring({}, ctx)
-    statement, refs = assessment.statement, assessment.evidence_refs
-    rationale = assessment.rationale()
-    assert "tracks its vendored dependencies via a committed Cargo.lock" in statement
-    assert rationale == ""
-    assert refs
-
-
-def test_rust_vendoring_flags_missing_cargo_lock():
+def test_rust_vendoring_allows_library_without_lockfile_or_xs():
     from reporter.evaluator import _rust_vendoring
 
     ctx = SimpleNamespace(
@@ -1288,10 +1270,56 @@ def test_rust_vendoring_flags_missing_cargo_lock():
         }
     )
     assessment = _rust_vendoring({}, ctx)
+    statement, refs = assessment.statement, assessment.evidence_refs
+    rationale = assessment.rationale()
+    assert "No vendored Rust crate tree was detected" in statement
+    assert "Built-Using/Static-Built-Using" in statement
+    assert rationale == ""
+    assert refs
+
+
+def test_rust_vendoring_accepts_xs_metadata_without_lockfile():
+    from reporter.evaluator import _rust_vendoring
+
+    ctx = SimpleNamespace(
+        evidence={
+            "adapters": {
+                "packaging-source": {
+                    "status": "ok",
+                    "cargo_lock_present": False,
+                    "xs_vendored_sources_rust": "crate-one@1.0",
+                },
+            }
+        }
+    )
+    assessment = _rust_vendoring({}, ctx)
+    assert "tracks vendored crate dependencies in XS-Vendored-Sources-Rust" in assessment.statement
+    assert assessment.rationale() == ""
+
+
+def test_rust_vendoring_flags_missing_xs_for_vendor_tree():
+    from reporter.evaluator import _rust_vendoring
+
+    ctx = SimpleNamespace(
+        evidence={
+            "adapters": {
+                "packaging-source": {
+                    "status": "ok",
+                    "cargo_lock_present": False,
+                    "shipped_vendored_dirs": ["debian/rust-vendor"],
+                    "file_listing": [
+                        {"path": "debian/rust-vendor/crate-one/Cargo.toml", "size": 10}
+                    ],
+                },
+            }
+        }
+    )
+    assessment = _rust_vendoring({}, ctx)
     statement = assessment.statement
     rationale = assessment.rationale()
-    assert "no committed Cargo.lock" in statement
-    assert rationale
+    assert "debian/rust-vendor" in statement
+    assert "no XS-Vendored-Sources-Rust field" in statement
+    assert "Add an accurate XS-Vendored-Sources-Rust field" in rationale
 
 
 def test_rust_vendoring_unavailable_when_adapter_errored():
@@ -1314,7 +1342,7 @@ def test_rust_vendoring_item_not_applicable_for_non_rust_packages(tmp_path):
     assert by_id["REP-MAINT-007"].state == StatementState.NOT_APPLICABLE
 
 
-def test_rust_vendoring_item_flags_missing_cargo_lock_for_rust_packages(tmp_path):
+def test_rust_vendoring_item_allows_library_without_lockfile(tmp_path):
     ctx = _ctx(tmp_path)
     ctx.evidence["adapters"]["packaging-source"]["is_rust_package"] = True
     ctx.evidence["adapters"]["packaging-source"]["cargo_lock_present"] = False
@@ -1323,13 +1351,26 @@ def test_rust_vendoring_item_flags_missing_cargo_lock_for_rust_packages(tmp_path
     results = evaluate_items(ctx, wizard)
     by_id = {result.id: result for result in results}
 
-    # A missing Cargo.lock is something the reporter still has to fix, so the
-    # finding is carried into the draft's "Left to clarify:" block (NEEDS_INPUT)
-    # rather than presented as a settled statement.
+    assert by_id["REP-MAINT-007"].state == StatementState.RESOLVED
+    assert "No vendored Rust crate tree was detected" in by_id["REP-MAINT-007"].statement
+
+
+def test_rust_vendoring_item_flags_missing_xs_for_rust_vendor_tree(tmp_path):
+    ctx = _ctx(tmp_path)
+    packaging = ctx.evidence["adapters"]["packaging-source"]
+    packaging["is_rust_package"] = True
+    packaging["cargo_lock_present"] = False
+    packaging["shipped_vendored_dirs"] = ["./rust-vendor"]
+    packaging["file_listing"] = [{"path": "./rust-vendor/crate-one/Cargo.toml", "size": 10}]
+    wizard = ChoiceWizard()
+
+    results = evaluate_items(ctx, wizard)
+    by_id = {result.id: result for result in results}
+
     assert by_id["REP-MAINT-007"].state == StatementState.NEEDS_INPUT
     assert by_id["REP-MAINT-007"].readiness == ReadinessEffect.BLOCKER
-    assert "no committed Cargo.lock" in by_id["REP-MAINT-007"].statement
-    assert "Cargo.lock file is expected" in by_id["REP-MAINT-007"].rationale
+    assert "no XS-Vendored-Sources-Rust field" in by_id["REP-MAINT-007"].statement
+    assert "Add an accurate XS-Vendored-Sources-Rust field" in by_id["REP-MAINT-007"].rationale
 
 
 def test_micro_library_item_skipped_for_non_library_packages(tmp_path):

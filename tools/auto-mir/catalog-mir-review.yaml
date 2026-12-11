@@ -152,22 +152,49 @@ metadata:
   - 'RULE: - If debian/control uses `Built-Using` or `Static-Built-Using:` it may'
   - 'RULE:   indicate static linking'
   - 'RULE:   which should be discouraged (except golang/rust, see below)'
-  - 'RULE[review-rust-built-using]:   - Rust - toolchain and dh tools are still changing a lot. Currently it'
-  - 'RULE:     is expected to only list the rust toolchain in `Built-Using`.'
-  - 'RULE:     the remaining (currently vendored) dependencies shall be tracked'
-  - 'RULE:     in a Cargo.lock file'
-  - 'RULE:   - Go - here `Built-Using` is expected to only contain the go'
-  - 'RULE:     toolchain used to build it. Additional packaged dependencies'
-  - 'RULE:     will be tracked in `Static-Built-Using:` automatically.'
-  - 'RULE:     The superset of packaged and vendored (if used) dependencies shall be'
-  - 'RULE:     tracked in a go.sum file (go.mod are direct dependencies, go.sum'
-  - 'RULE:     covers checksum content for direct and indirect dependencies. This'
-  - 'RULE:     should be present for reproducible builds already which involve'
-  - 'RULE:     having a go.sum.'
-  - 'RULE:     We have let go packages into main before this existed, so we have'
-  - 'RULE:     sub-optimal prior-art. But down the road - if vendoring is used - we'
-  - 'RULE:     want to switch to require that once the toolchain is ready to'
-  - 'RULE:     create it accordingly.'
+  - 'RULE[review-go-rust-dep-sourcing]: - Go and Rust packages embed their dependencies into static'
+  - 'RULE:   builds by default. The MIR stance for both is the same:'
+  - 'RULE:   - Prefer building against language library packages from the'
+  - 'RULE:     Ubuntu archive (`golang-*-dev`, `librust-*-dev` sources —'
+  - 'RULE:     including the set of common library packages owned by the'
+  - 'RULE:     Ubuntu Rust toolchain team). This requirement ensures that the'
+  - 'RULE:     security team is able to track security issues for all affected'
+  - 'RULE:     static binary packages via `Built-Using`/`Static-Built-Using:`'
+  - 'RULE:     and can fix an issue once and trigger rebuilds of the rest.'
+  - 'RULE:   - Vendoring is not required, but it is acceptable and understood'
+  - 'RULE:     when packaging the unpackaged dependencies in the time available'
+  - 'RULE:     is not feasible. In that case the reasoning is clearly documented'
+  - 'RULE:     in the MIR bug by the requesting team and the security team needs'
+  - 'RULE:     to approve (test-only embedded code is ok). This requirement'
+  - 'RULE:     ensures that the security team is able to track security issues'
+  - 'RULE:     for all affected source packages.'
+  - 'RULE:   - Only build against approved vendored sources (when applicable).'
+  - 'RULE:     If new versions add new components or dependencies in'
+  - 'RULE:     subsequent Ubuntu uploads this will need re-evaluation by the'
+  - 'RULE:     security team.'
+  - 'RULE:   - Binary dependency versions are tracked in `Built-Using` and'
+  - 'RULE:     `Static-Built-Using:`. The standard language helpers populate'
+  - 'RULE:     these fields; custom build processes must populate the'
+  - 'RULE:     applicable fields correctly as well.'
+  - 'RULE:   - For Go, `Built-Using` is expected to only contain the go'
+  - 'RULE:     toolchain; additional packaged dependencies are tracked in'
+  - 'RULE:     `Static-Built-Using:` automatically. The superset of packaged'
+  - 'RULE:     and vendored (if used) dependencies shall be tracked in a'
+  - 'RULE:     go.sum file (go.mod lists direct dependencies only; go.sum'
+  - 'RULE:     covers checksums for direct and indirect dependencies). This'
+  - 'RULE:     should be present for reproducible builds already.'
+  - 'RULE:   - For Rust, packaged crate dependencies shall be represented'
+  - 'RULE:     accurately in `Built-Using`/`Static-Built-Using`, and vendored'
+  - 'RULE:     crate dependencies in `XS-Vendored-Sources-Rust`. `Cargo.lock`'
+  - 'RULE:     is not required MIR dependency-tracking metadata.'
+  - 'RULE:   - As a practical matter, go/rust source packages in main are not'
+  - 'RULE:     required to remove unused embedded code copies.'
+  - 'RULE:   - Rust specifics: toolchain and dh tools are still changing a lot,'
+  - 'RULE:     the rules for rust based packages are preliminary and might'
+  - 'RULE:     change as the ecosystem matures. dh-cargo is recommended so'
+  - 'RULE:     that a later switch between vendored and packaged dependencies'
+  - 'RULE:     isn''t too complex. A custom build process is acceptable when'
+  - 'RULE:     needed, but must populate the applicable metadata correctly.'
   - ''
   - 'OK:'
   - check: ESL-1
@@ -176,6 +203,9 @@ metadata:
     todo_ref: 0
   - check: ESL-3
     todo_ref: 0
+  - ''
+  - 'TODO-A:   - vendoring is used, but the reasoning is sufficiently explained'
+  - 'TODO-B:   - No vendoring used, all Built-Using/Static-Built-Using entries are in main'
   - ''
   - 'RULE[review-golang-static-builds]: Golang'
   - 'RULE: - golang 1.4 packages and earlier could only statically compile their'
@@ -189,32 +219,17 @@ metadata:
   - 'RULE: - Evaluating cost/benefits while considering the ABI instability of golang'
   - 'RULE:   libraries during this period, the MIR team decided for 17.10 and later'
   - 'RULE:   to allow static builds of golang packages in main, so long as the number'
-  - 'RULE:   of these packages remains low and they follow the guidelines below:'
-  - 'RULE:   - golang applications in main are expected:'
-  - 'RULE:       1. to build using `golang-*-dev` packages from the Ubuntu archive'
-  - 'RULE:          creating `Built-Using` in debian/control. This requirement ensures'
-  - 'RULE:          that the security team is able to track security issues for all'
-  - 'RULE:          affected static binary packages'
-  - 'RULE:       2. not to build any vendored (i.e. embedded) code in the source'
-  - 'RULE:          package whose binaries appear in the archive (e.g. test code is'
-  - 'RULE:          ok) without clear justification from the requesting team and'
-  - 'RULE:          approval from the security team. This requirement ensures that'
-  - 'RULE:          the security team is able to track security issues for all'
-  - 'RULE:          affected source packages.'
-  - 'RULE:       3. only build against approved vendored sources (when applicable).'
-  - 'RULE:          If new versions add new components or dependencies in subsequent'
-  - 'RULE:          Ubuntu uploads this will need re-evaluation by the security'
-  - 'RULE:          team. This requirement ensures that the security team is able'
-  - 'RULE:          to track security issues for all affected source packages.'
-  - 'RULE: - The intended outcomes from the above requirements (if not vendored) are'
+  - 'RULE:   of these packages remains low and they follow the go/rust stance above.'
+  - 'RULE: - We have let go packages into main before go.sum tracking was'
+  - 'RULE:   established, so we have sub-optimal prior-art for those.'
+  - 'RULE: - The intended outcomes from the above stance (if not vendored) are'
   - 'RULE:   for packages in main to standardize on particular versions of'
   - 'RULE:   `golang-*-dev` packages (when possible) with the requesting team'
   - 'RULE:    adjusting their packaging as necessary, all teams responsible for'
-  - 'RULE:    golang packages coordinating on transitions and the requesting team'
-  - 'RULE:    occasionally creating new `golang-*-dev` packages as agreed to in the'
-  - 'RULE:    MIR bug (upstreaming to Debian whenever possible).'
-  - 'RULE: - As a practical matter, golang/rust source packages in main are not'
-  - 'RULE:   required to remove unused embedded code copies.'
+  - 'RULE:   golang packages coordinating on transitions and the requesting team'
+  - 'RULE:   occasionally creating new `golang-*-dev` packages as agreed to in the'
+  - 'RULE:   MIR bug (upstreaming to Debian whenever possible). The same applies to'
+  - 'RULE:   creating new `librust-*-dev` packages for Rust-based packages.'
   - 'RULE: - If based on the above options it''s a statically compiled golang package:'
   - 'RULE:   - Does the package use dh-golang (if not, suggest dh-make-golang to'
   - 'RULE:     create the package)?'
@@ -232,18 +247,16 @@ metadata:
   - check: ESL-4
     todo_ref: 1
   - ''
-  - 'TODO-A:   - vendoring is used, but the reasoning is sufficiently explained'
-  - 'TODO-B:   - No vendoring used, all Built-Using are in main'
-  - ''
   - 'TODO-A:   - golang: shared builds'
   - 'TODO-B:   - golang: static builds are used, the team confirmed their commitment'
   - 'TODO-B:     to the additional responsibilities implied by static builds.'
   - ''
   - check: ESL-8
     todo_ref: 0
-  - 'TODO-B: - Rust package that has all dependencies vendored. It does neither'
-  - 'TODO-B:   have *Built-Using (after build). Nor does the build log indicate'
-  - 'TODO-B:   built-in sources that are missed to be reported as Built-Using.'
+  - 'TODO-B: - Rust package with packaged crate dependencies tracked in'
+  - 'TODO-B:   Built-Using/Static-Built-Using and any vendored crates tracked'
+  - 'TODO-B:   in XS-Vendored-Sources-Rust. It has no unexpected entries in'
+  - 'TODO-B:   either binary metadata field.'
   - ''
   - check: ESL-9
     todo_ref: 0
@@ -771,6 +784,7 @@ checks:
   blocker_class: hard
   covers_rule_clauses:
   - review-embedded-static-linking-burden
+  - review-go-rust-dep-sourcing
   adapters_required:
   - packaging-source
   - fetch-build
@@ -778,8 +792,8 @@ checks:
     unknown_message: Could not collect packaging source and fetch-build output
     unknown_todo: 'TODO: - Check for embedded source (evidence collection failed)'
     not_ok_message: 'Embedded source present and used in build: {embedded_dirs}'
-    not_ok_todo: 'TODO: - Embedded source found and used in build — either remove and use archive packages, or get security team sign-off. Dirs: {embedded_dirs}'
-    ok_built_using_message: 'Built-Using entries present but no embedded source was detected in the package source'
+    not_ok_todo: 'TODO: - Embedded source found and used in build — prefer removing it and using archive packages; for go/rust vendoring is acceptable if the reasoning is documented and the security team signs off. Dirs: {embedded_dirs}'
+    ok_built_using_message: 'Built-Using/Static-Built-Using entries present but no embedded source was detected in the package source'
     ok_message: no embedded source present or not used in build
     llm_unavailable_message: 'LLM unavailable: {error}'
   required_messages:
@@ -808,10 +822,10 @@ checks:
        - EMBEDDED BUT UNUSED: Embedded source detected but NOT referenced in build. Status: ok, severity: ok
          (Include message: "Embedded source present in {dirs}, but not used in build")
        - EMBEDDED AND USED: Embedded source detected AND used in build. Status: not-ok, severity: required
-         (Include message: "Embedded source present in {dirs}, used in build — must remove and use archive packages or get security team sign-off")
+         (Include message: "Embedded source present in {dirs}, used in build — prefer removing it and using archive packages; for go/rust vendoring is acceptable if the reasoning is documented and the security team signs off")
 
     If debian/control contains Built-Using or Static-Built-Using entries, note this context but do not treat it as
-    automatic justification (ESL-3 handles Built-Using validation separately).
+    automatic justification (ESL-3 handles Built-Using/Static-Built-Using validation separately).
 - id: ESL-2
   section: Embedded sources and static linking
   title: No unexpected static linking
@@ -847,7 +861,7 @@ checks:
   notes: 'Check build log for ''-static'' flag in compiler/linker invocations. Inspect ldd output on installed binaries. Check Built-Using/Static-Built-Using. Distinguish acceptable static linking (integrity scanner, etc.) from unwanted.'
 - id: ESL-3
   section: Embedded sources and static linking
-  title: No unexpected Built-Using entries
+  title: No unexpected Built-Using/Static-Built-Using entries
   mode: deterministic
   blocker_class: soft
   covers_rule_clauses:
@@ -856,11 +870,11 @@ checks:
   - deb-metadata
   messages:
     unknown_message: Could not collect binary package metadata (deb-metadata collection failed)
-    unknown_todo: 'TODO: - Check for unexpected Built-Using entries'
-    ok_message: does not have unexpected Built-Using entries
-    ok_toolchain_message: 'Built-Using entries present but appear to be standard toolchain entries: {entries}'
-    not_ok_message: 'Unexpected Built-Using entries that may indicate untracked embedded source: {entries}'
-    not_ok_todo: 'TODO: - Review Built-Using entries — possible untracked embedded source: {entries}'
+    unknown_todo: 'TODO: - Check for unexpected Built-Using/Static-Built-Using entries'
+    ok_message: does not have unexpected Built-Using/Static-Built-Using entries
+    ok_toolchain_message: 'Built-Using/Static-Built-Using entries present but appear to be standard toolchain entries: {entries}'
+    not_ok_message: 'Unexpected Built-Using/Static-Built-Using entries that may indicate untracked embedded source: {entries}'
+    not_ok_todo: 'TODO: - Review Built-Using/Static-Built-Using entries — possible untracked embedded source: {entries}'
   required_messages:
     unknown_message: []
     unknown_todo: []
@@ -869,7 +883,7 @@ checks:
     not_ok_message: [entries]
     not_ok_todo: [entries]
   todo_refs:
-  - 'TODO: - does not have unexpected Built-Using entries'
+  - 'TODO: - does not have unexpected Built-Using/Static-Built-Using entries'
   ai_policy: none
 - id: ESL-4
   section: Embedded sources and static linking
@@ -878,6 +892,7 @@ checks:
   language_gate: go
   blocker_class: none
   covers_rule_clauses:
+  - review-go-rust-dep-sourcing
   - review-golang-static-builds
   adapters_required:
   - packaging-source
@@ -915,6 +930,7 @@ checks:
   language_gate: go
   blocker_class: soft
   covers_rule_clauses:
+  - review-go-rust-dep-sourcing
   - review-golang-static-builds
   adapters_required:
   - packaging-source
@@ -932,6 +948,7 @@ checks:
   language_gate: go
   blocker_class: none
   covers_rule_clauses:
+  - review-go-rust-dep-sourcing
   - review-golang-static-builds
   adapters_required:
   - packaging-source
@@ -939,7 +956,7 @@ checks:
     llm_unavailable_message: 'LLM unavailable: {error}'
   todo_refs:
   - 'TODO-A: - vendoring is used, but the reasoning is sufficiently explained'
-  - 'TODO-B: - No vendoring used, all Built-Using are in main'
+  - 'TODO-B: - No vendoring used, all Built-Using/Static-Built-Using entries are in main'
   options:
   - id: ESL-6-A
     todo_ref: TODO-A
@@ -949,7 +966,7 @@ checks:
   - id: ESL-6-B
     todo_ref: TODO-B
     predicate: no vendoring
-    render: '- No vendoring used, all Built-Using are in main'
+    render: '- No vendoring used, all Built-Using/Static-Built-Using entries are in main'
     outcome: ok
   ai_policy: 'Check go.sum presence, vendoring directories, and whether security team discussion is documented in the bug or debian/README.source. Ubuntu allows and sometimes recommends vendoring; this is a dialogue rather than a hard requirement in most cases.'
 
@@ -960,6 +977,7 @@ checks:
   language_gate: go
   blocker_class: none
   covers_rule_clauses:
+  - review-go-rust-dep-sourcing
   - review-golang-static-builds
   adapters_required:
   - fetch-build
@@ -1002,7 +1020,7 @@ checks:
   language_gate: rust
   blocker_class: none
   covers_rule_clauses:
-  - review-rust-built-using
+  - review-go-rust-dep-sourcing
   adapters_required:
   - packaging-source
   messages:
@@ -1021,7 +1039,7 @@ checks:
     ok_not_rust_message: []
   todo_refs:
   - 'TODO-A: - not a rust package, no extra constraints to consider in that regard'
-  - 'TODO-B: - Rust package that has all dependencies vendored...'
+  - 'TODO-B: - Rust package with packaged dependencies in Built-Using/Static-Built-Using and vendored dependencies in XS-Vendored-Sources-Rust...'
   options:
   - id: ESL-8-A
     todo_ref: TODO-A
@@ -1034,21 +1052,21 @@ checks:
   ai_policy: none
 - id: ESL-9
   section: Embedded sources and static linking
-  title: 'Rust: uses dh_cargo'
+  title: 'Rust: dh_cargo used or custom build documented'
   mode: deterministic
   language_gate: rust
-  blocker_class: hard
+  blocker_class: soft
   covers_rule_clauses:
-  - review-rust-built-using
+  - review-go-rust-dep-sourcing
   adapters_required:
   - packaging-source
   messages:
     unknown_message: Could not check debian/rules (packaging-source failed)
-    unknown_todo: 'TODO: - Verify Rust package uses dh_cargo'
+    unknown_todo: 'TODO: - Verify Rust build process and dependency metadata'
     ok_not_rust_message: not a rust package, dh_cargo gate not applicable
     ok_message: 'rust package using dh_cargo; detected via {triggers}'
-    not_ok_message: Rust package detected but dh_cargo / --buildsystem cargo not found in debian/rules or debian/control Build-Depends
-    not_ok_todo: 'TODO: - Rust packages must use dh_cargo (dh ... --buildsystem cargo)'
+    not_ok_message: Rust package does not use dh_cargo; a custom build is allowed but must populate the applicable Built-Using/Static-Built-Using and XS-Vendored-Sources-Rust metadata correctly
+    not_ok_todo: 'TODO: - Custom Rust build without dh_cargo: confirm the applicable dependency metadata is populated correctly (see ESL-10)'
   required_messages:
     unknown_message: []
     unknown_todo: []
@@ -1057,26 +1075,26 @@ checks:
     not_ok_message: []
     not_ok_todo: []
   todo_refs:
-  - 'TODO: - rust package using dh_cargo (dh ... --buildsystem cargo)'
+  - 'TODO: - rust package using dh_cargo, or a custom build with correct dependency metadata'
   ai_policy: none
 - id: ESL-10
   section: Embedded sources and static linking
-  title: 'Rust: vendored deps; no unexpected Built-Using; Cargo.lock present'
+  title: 'Rust: packaged and vendored dependency metadata present'
   mode: deterministic
   language_gate: rust
   blocker_class: hard
   covers_rule_clauses:
-  - review-rust-built-using
+  - review-go-rust-dep-sourcing
   adapters_required:
   - packaging-source
   - deb-metadata
   messages:
     unknown_message: Could not collect packaging source or binary package metadata
-    unknown_todo: 'TODO: - Verify Rust vendored deps / Cargo.lock / Built-Using'
+    unknown_todo: 'TODO: - Verify Rust Built-Using/Static-Built-Using and XS-Vendored-Sources-Rust metadata'
     ok_not_rust_message: not a rust package, ESL-10 constraints not applicable
     not_ok_message: 'Rust package has issues: {problems}'
     not_ok_todo: 'TODO: - Fix Rust package issues: {problems}'
-    ok_message: 'Rust package that has all dependencies vendored. It does neither have *Built-Using (after build). Nor does the build log indicate built-in sources missed as Built-Using.'
+    ok_message: 'Rust dependency metadata checks passed: no unexpected Built-Using/Static-Built-Using entries, and any detected vendored Rust crates have XS-Vendored-Sources-Rust tracking.'
   required_messages:
     unknown_message: []
     unknown_todo: []
@@ -1085,7 +1103,7 @@ checks:
     not_ok_todo: [problems]
     ok_message: []
   todo_refs:
-  - 'TODO-B: - Rust package that has all dependencies vendored. It does neither have *Built-Using...'
+  - 'TODO-B: - Rust package with packaged dependencies in Built-Using/Static-Built-Using and vendored dependencies in XS-Vendored-Sources-Rust...'
   ai_policy: none
 - id: ESL-11
   section: Embedded sources and static linking
