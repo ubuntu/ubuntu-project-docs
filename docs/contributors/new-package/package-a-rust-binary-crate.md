@@ -24,48 +24,66 @@ Rust crates.
 :::
 
 
-## Setting up the package with `debcargo`
+## Setting up the package with `ubucargo`
 
-{manpage}`debcargo(1)` automatically translates an {term}`upstream` crate from
-[crates.io](https://crates.io/) to a Debian/Ubuntu package. It does most of the
-actual packaging work on its own.
+[`ubucargo`](https://github.com/canonical/ubucargo) automatically translates an
+{term}`upstream` crate from [crates.io](https://crates.io/) to an Ubuntu
+package. It is a wrapper around {manpage}`debcargo(1)`, the corresponding tool
+used by the Debian Rust Team, and adapts its output for Ubuntu. It does most of
+the actual packaging work on its own.
 
-Install `debcargo`:
+:::{note}
+`ubucargo` is currently experimental. Its interface and behavior may change.
+:::
 
-```none
-# apt update && apt install -y debcargo
-```
-
-Use {manpage}`debcargo-package(1)` to get `prettyhello` from `crates.io` and set
-up the packaging files:
-
-```none
-$ debcargo package prettyhello
-$ cd rust-prettyhello-0.2.1
-```
-
-The `debcargo` command will likely print the following lines:
+Use `apt` to install dependencies of `ubucargo`. On Ubuntu 26.04 LTS:
 
 ```none
-You (...) are not in Uploaders; adding "Team upload" to d/changelog
+# apt update && apt install -y cargo debcargo devscripts dpkg-dev distro-info \
+    ubuntu-dev-tools ubuntu-keyring quilt curl gnupg pkg-config libssl-dev
 ```
+
+Then use `cargo install` to install the latest version of `ubucargo` itself:
+
+```none
+$ cargo install ubucargo
+```
+
+By default, Cargo installs `ubucargo` in `~/.cargo/bin`, so make sure that
+directory is on your `PATH`.
+
+:::{tip}
+On Ubuntu 24.04 LTS, the packaged Rust toolchain and `debcargo` are too old to
+work with `ubucargo`. Consult the [`ubucargo` installation
+instructions](https://github.com/canonical/ubucargo#installation) for how to
+install newer versions.
+:::
+
+Use `ubucargo package` to get `prettyhello` from `crates.io` and set up the
+packaging files:
+
+```none
+$ ubucargo package prettyhello
+$ cd rust-prettyhello
+```
+
+`ubucargo` creates the source package in `./rust-prettyhello` and places the
+{term}`orig tarball` next to it, `rust-prettyhello_0.2.1.orig.tar.gz`. The
+command will likely print the following lines:
 
 ```none
 FIXME found in the following files.
-	•  rust-prettyhello-0.2.1/debian/changelog
-	•  rust-prettyhello-0.2.1/debian/control
-	•  rust-prettyhello-0.2.1/debian/copyright
+	 •  debian/control
+	 •  debian/copyright
 ```
 
-This is normal. `debcargo` cannot infer all information about the package
-automatically. Additionally, `debcargo` is primarily used by Debian Rust
-packagers. Certain changes must be made because this package is for Ubuntu only,
-not Debian. These changes are made later in the tutorial.
+This is normal. `ubucargo` cannot infer all information about the package
+automatically. These issues are fixed later in the tutorial.
 
 
 ## Introduction to the Rust package
 
-`debcargo` performs the vast majority of packaging work automatically, but it's
+`ubucargo` performs the vast majority of packaging work automatically, but it's
 useful to know the Rust-specific parts of the different package files.
 
 If you are already familiar with Rust packages and wish to immediately
@@ -77,9 +95,21 @@ below.
 ### Package name
 
 Even though the Rust crate itself is called `prettyhello`, the Ubuntu package is
-called `rust-prettyhello` due to Debian/Ubuntu Rust package
-[naming policy](https://rust-team.pages.debian.net/book/policy.html#package-naming).
-All Rust {term}`source package` names begin with `rust-`.
+called `rust-prettyhello` due to Debian/Ubuntu Rust package [naming
+policy](https://rust-team.pages.debian.net/book/policy.html#package-naming). All
+Rust {term}`source package` names begin with `rust-`.
+
+
+### `debian/debcargo.toml`
+
+`debian/debcargo.toml` is the configuration file that `ubucargo` passes to
+`debcargo` when it generates the packaging. It can be used to adjust how the
+package is generated, such as excluding upstream files, adding Ubuntu packages
+as extra dependencies, or removing Cargo features. A full list of options is
+available in the
+[`debcargo.toml.example`](https://salsa.debian.org/rust-team/debcargo/-/blob/master/debcargo.toml.example).
+After making changes to `debcargo.toml`, run `ubucargo package` again to
+regenerate the packaging.
 
 
 ### `debian/cargo-checksum.json`
@@ -121,8 +151,8 @@ In our example, `prettyhello` just has one dependency: `owo-colors` version 3 or
 owo-colors = ">=3, <5"
 ```
 
-`debcargo` takes all direct and transitive dependencies of a Rust crate and
-translates them into the following build dependencies in `debian/control`:
+`ubucargo` takes all direct dependencies of a Rust crate and translates them
+into the following build dependencies in `debian/control`:
 
 ```none
 Build-Depends-Arch: cargo:native,
@@ -132,9 +162,13 @@ Build-Depends-Arch: cargo:native,
  librust-owo-colors+default-dev (>= 3)
 ```
 
-In this example, `owo-colors` does not have any transitive dependencies. The
-`+default` in the package name signifies that only the default feature flags are
-used.
+The `+default` in the package name signifies that only the default feature flags
+are used.
+
+:::{tip}
+To check whether these dependencies are available in the current Ubuntu
+{term}`devel` release, run `ubucargo deps` inside the package directory.
+:::
 
 Additionally, for purely informational purposes, `debian/control` contains two
 additional custom fields denoting the upstream Rust crate name and version:
@@ -145,11 +179,31 @@ X-Cargo-Crate-Version: 0.2.1
 ```
 
 
+### `debian/ubucargo-state.json`
+
+`debian/ubucargo-state.json` records digests of the files that `ubucargo` last
+generated. When you run `ubucargo package` again, it uses this to detect files
+that you have edited by hand; in this case `ubucargo` writes to a corresponding
+`.debcargo.hint` file for comparison instead of overwriting your changes.
+
+For example, if you have manually edited the `debian/control` file, running
+`ubucargo package` will not overwrite it but will write to
+`debian/control.debcargo.hint` instead. The disadvantage is that if the
+generated file later changes, such as when updating to a new upstream version,
+you would then be responsible for manually incorporating updates from
+`debian/control.debcargo.hint` back into `debian/control`. Most common changes
+to the `debian/control` file can be achieved with a configuration in
+`debcargo.toml`, and this is preferred whenever possible because it makes the
+package easier to maintain compared to manually editing the `debian/control`
+file.
+
+
 ### `debian/rules`
 
 The file itself is short, but adding `--buildsystem cargo` to all
 {manpage}`debhelper(7)` invocations significantly changes what certain
-`debhelper` rules do behind the scenes. The modified rules are described in the following sections:
+`debhelper` rules do behind the scenes. The modified rules are described in the
+following sections:
 
 
 (package-rust-binary-auto-configure)=
@@ -209,32 +263,25 @@ over by the {ref}`configure step <package-rust-binary-auto-configure>`.
 (package-rust-binary-ubuntu-changes)=
 ## Ubuntu-specific changes
 
-`debcargo` is intended for Debian packages. Since Ubuntu is a Debian derivative,
-most things work without issue, with a few exceptions:
+`ubucargo` already adapts most of the packaging for Ubuntu. For example, it sets
+the `Maintainer:` field in `debian/control` and the copyright of the `./debian`
+directory in `debian/copyright` to `Ubuntu Developers`, and omits the Debian
+Rust Team's {term}`VCS` links. A few changes still need to be made by hand:
 
 
 ### `debian/changelog`
 
-`debcargo` likely added a "Team upload" line in `debian/changelog`. Since we are
-uploading for Ubuntu and not as a member of the Debian Rust packaging team, this
-line should be removed:
+`ubucargo` gives the package a {ref}`version string <version-strings>` suitable
+for Ubuntu. Since `prettyhello` is being packaged directly for Ubuntu, it uses
+`-0` as the Debian revision and sets the Ubuntu revision to `ubuntu1`:
 
-```diff
- rust-prettyhello (0.2.1-1) UNRELEASED-FIXME-AUTOGENERATED-DEBCARGO; urgency=medium
- 
--  * Team upload.
-   * Package prettyhello 0.2.1 from crates.io using debcargo 2.8.2
- 
-  -- Jane Doe <jane.doe@canonical.com>  Thu, 01 Jan 1970 00:00:00 -0700
-```
+```none
+rust-prettyhello (0.2.1-0ubuntu1) UNRELEASED; urgency=medium
 
-Next, the {ref}`version string <version-strings>` must be fixed. Since
-`prettyhello` is not packaged for Debian, use `-0` as the Debian revision and
-set the Ubuntu revision to `ubuntu1`:
+  * Package prettyhello 0.2.1 from crates.io.
+    Generated with debcargo 2.8.4 and ubucargo 0.1.16.
 
-```diff
--rust-prettyhello (0.2.1-1) UNRELEASED-FIXME-AUTOGENERATED-DEBCARGO; urgency=medium
-+rust-prettyhello (0.2.1-0ubuntu1) UNRELEASED-FIXME-AUTOGENERATED-DEBCARGO; urgency=medium
+ -- Jane Doe <jane.doe@canonical.com>  Thu, 01 Jan 1970 00:00:00 -0700
 ```
 
 :::{tip}
@@ -242,44 +289,19 @@ See the {ref}`version string format docs <going-ahead-of-debian>` for an example
 of packaging an upstream source not yet in Debian.
 :::
 
-Next, give your changelog entry the correct {term}`Ubuntu series <series>`
+Give your changelog entry the correct {term}`Ubuntu series <series>`
 {term}`code name`. This example uses `resolute` for 26.04 LTS, but use
 the current {term}`devel` release when following along this guide:
 
 ```diff
--rust-prettyhello (0.2.1-0ubuntu1) UNRELEASED-FIXME-AUTOGENERATED-DEBCARGO; urgency=medium
+-rust-prettyhello (0.2.1-0ubuntu1) UNRELEASED; urgency=medium
 +rust-prettyhello (0.2.1-0ubuntu1) resolute; urgency=medium
 ```
 
 
 ### `debian/control`
 
-The `Maintainer:` field in `debian/control` is likely set to
-`Debian Rust Maintainers`. Change this field to its proper Ubuntu value:
-
-```diff
-  librust-owo-colors+default-dev (<< 5),
-  librust-owo-colors+default-dev (>= 3)
--Maintainer: Debian Rust Maintainers <pkg-rust-maintainers@alioth-lists.debian.net>
-+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
- Standards-Version: 4.7.3
- Vcs-Git: https://salsa.debian.org/rust-team/debcargo-conf.git [src/prettyhello]
-```
-
-Additionally, since this package isn't being developed by the Debian Rust Team,
-the {term}`VCS` links may be removed:
-
-```diff
- Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
- Standards-Version: 4.7.3
--Vcs-Git: https://salsa.debian.org/rust-team/debcargo-conf.git [src/prettyhello]
--Vcs-Browser: https://salsa.debian.org/rust-team/debcargo-conf/tree/master/src/prettyhello
- Homepage: https://github.com/maxgmr/prettyhello
- X-Cargo-Crate: prettyhello
-```
-
-Finally, the automatically generated description is insufficient. Write a better
-one:
+The automatically generated description is insufficient. Write a better one:
 
 ```diff
  Built-Using: ${cargo:Built-Using}
@@ -294,19 +316,6 @@ one:
 ```
 
 
-### `debian/copyright`
-
-`debcargo` has also assigned the copyright of the `./debian` directory to the
-Debian Rust Team. Replace it with the Ubuntu team:
-
-```diff
- Files: debian/*
--Copyright: 2027 Debian Rust Maintainers <pkg-rust-maintainers@alioth-lists.debian.net>
-+Copyright: 2027 Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
- License: AGPL-3.0-or-later
-```
-
-
 ### Manpage
 
 The manpage included with the Rust crate (`./prettyhello.1`) must be installed
@@ -318,11 +327,11 @@ $ echo 'prettyhello.1' > debian/prettyhello.manpages
 ```
 
 
-## Fixing `debcargo` issues
+## Fixing generated packaging issues
 
-`debcargo` is unable to do everything autonomously and will likely need some
-help. The following section details files with common `debcargo` issues and how
-they must be fixed.
+`ubucargo` is unable to do everything autonomously and will likely need some
+help. The following section details files with common issues in the generated
+packaging and how they must be fixed.
 
 
 ### `debian/control`
@@ -330,7 +339,7 @@ they must be fixed.
 The proper `Section:` value must be given. Debian provides a
 [full list](https://packages.debian.org/unstable/) of valid sections. In this
 case, since `prettyhello` is a simple OS reporter, it belongs in the `utils`
-section:
+section. We could fix this by updating the `debian/control` file directly:
 
 ```diff
  Source: rust-prettyhello
@@ -339,6 +348,25 @@ section:
  Build-Depends: debhelper-compat (= 13),
   dh-sequence-cargo
 ```
+
+Run `ubucargo package` again, and `ubucargo` will notice that `debian/control`
+has been manually edited, so it will leave it alone, writing the generated
+output to `debian/control.debcargo.hint` for comparison.
+
+A better approach is to set the `source.section` field in `debcargo.toml`:
+
+```diff
+ maintainer = "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>"
++
++[source]
++section = "utils"
+```
+
+Then the `debian/control` file generated by `ubucargo package` will already
+have the correct value without needing a manual override. If you already edited
+`debian/control` as shown above, your edit now matches the generated file, so
+the next `ubucargo package` run no longer considers it to be a manual override,
+and any `debian/control.debcargo.hint` file will be deleted.
 
 
 ### `debian/copyright`
@@ -382,11 +410,8 @@ bundled under the overall project's terms:
 ### Additional issues
 
 Certain additional fixes may be necessary. To ensure that you have addressed all
-potential issues, search for any remaining `FIXME`s in the package source tree:
-
-```none
-$ grep -r 'FIXME' .
-```
+potential issues, make sure that running `ubucargo package` no longer shows any
+`FIXME`s.
 
 
 ## Test build
@@ -445,3 +470,39 @@ $ prettyhello
 ```
 
 Congratulations! You have successfully packaged a Rust binary crate for Ubuntu.
+
+
+## Debian export
+
+If the package would be a good fit for Debian, you can use `ubucargo` to export
+it. In Debian, most Rust packages are hosted on Salsa in the
+[`debcargo-conf`](https://salsa.debian.org/rust-team/debcargo-conf) monorepo.
+Begin by creating a fork of `debcargo-conf` on Salsa and cloning it locally.
+Then run the ubucargo export command, pointing it to your local `debcargo-conf`
+checkout:
+
+```none
+$ ubucargo debian-export --debcargo-conf <path-to-your-debcargo-conf-directory>
+Exported prettyhello to <path-to-your-debcargo-conf-directory>/src/prettyhello
+From the debcargo-conf root, run
+  REALVER=0.2.1 ./update.sh prettyhello
+```
+
+This creates a new directory `debcargo-conf/src/prettyhello` for your crate's
+configuration (`debcargo.toml` and any overrides such as `debian/copyright`). To
+complete the Debian packaging, follow the instructions in the output, running
+`REALVER=0.2.1 ./update.sh prettyhello` in the debcargo-conf directory, then fix
+any issues identified as FIXMEs. The generated Debian source package will be in
+`debcargo-conf/build/prettyhello`. Setting `REALVER=0.2.1` is optional; if you
+omit it, then `debcargo` will use the latest upstream crate version, which could
+be different from the one that you packaged.
+
+Note that unlike `ubucargo` which operates directly on a source package,
+`debcargo-conf` keeps the generated source package in a separate directory from
+the configuration, and only the configuration is committed into the Git
+repository. The [Debian Rust Team
+Book](https://rust-team.pages.debian.net/book/) is the reference for Debian's
+Rust packaging policies and processes. The same packaging policies apply to
+Ubuntu, even though Ubuntu does not have a monorepo comparable to
+`debcargo-conf` and instead treats the Ubuntu Archive as the source of truth for
+Rust packaging.
