@@ -3,6 +3,8 @@
 Automatic package testing: autopkgtest
 ======================================
 
+.. include:: _autopkgtest-series.rst
+
 The :term:`DEP-8` specification defines how to integrate automatic testing into packages. To integrate a test into a package, add the following files:
 
 :file:`debian/tests/control`
@@ -103,10 +105,15 @@ available testbeds (schroot, LXD, QEMU, etc.) and the most common scenarios how
 to run your tests with ``autopkgtest``, e.g., with locally built binaries, locally
 modified tests, etc.
 
-The Ubuntu CI system uses the QEMU runner and runs the tests from the packages
-in the archive, with ``-proposed`` enabled. To reproduce the exact same
-environment, first install the necessary packages and add your user to the ``kvm``
-group (so that you can run the test commands without ``sudo``)::
+The Ubuntu CI system runs tests from the packages in the archive, with
+``-proposed`` enabled. Most tests run in LXD containers; tests requiring
+machine isolation use LXD-managed VMs backed by QEMU. See
+:ref:`Tests that require a virtual machine <tests-that-require-a-virtual-machine>`
+for details.
+
+The following example instead uses a local QEMU VM. First install the
+necessary packages and add your user to the ``kvm`` group (so that you can run
+the test commands without ``sudo``)::
 
         sudo apt install autopkgtest qemu-system qemu-utils autodep8
         sudo usermod -aG kvm $USER
@@ -127,7 +134,7 @@ Then run the tests for the downloaded ``libxml2`` source package using the creat
 
 The Ubuntu CI system runs tests with only selected packages from
 ``-proposed`` available (the package which caused the test to be run); to
-enable that, run::
+reproduce that package selection in the local VM, run::
 
         autopkgtest somepkg -U --apt-pocket=proposed=src:foo -- qemu autopkgtest-release-amd64.img
 
@@ -164,6 +171,12 @@ Packages which have ``autopkgtest`` enabled will have their tests run whenever
 they get uploaded or any of their dependencies change. The output of
 `automatically run autopkgtest tests <autopkgtest_ubuntu>`_ can be viewed on the web and is
 regularly updated.
+
+Per-package overrides can extend test timeouts, increase testbed resources,
+or select a VM testbed; see :ref:`timeouts and resources
+<test-framework-timeouts-and-out-of-memory>` and :ref:`VM testbeds
+<tests-that-require-a-virtual-machine>`. For failures that block proposed
+migration, see :ref:`autopkgtest-regressions`.
 
 Debian also uses ``autopkgtest`` to run package tests, although results may
 vary a bit due to differences in dependencies between Ubuntu and Debian.
