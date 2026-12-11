@@ -168,6 +168,7 @@ The part with the Launchpad bug number is optional but should be included if an 
 ```
 
 
+(rust-generating-the-orig-vendor-tarball)=
 ### Generating the orig-vendor tarball
 
 ```{include} common/orig-vendor.md
@@ -753,15 +754,16 @@ When you refresh the patch and pop everything off again, the patch diff should l
 
 #### Re-including the `libgit2` source
 
-You can now {ref}`regenerate the orig tarball <rust-generating-the-orig-tarball>`, which should now include the upstream `libgit2` source in `vendor/libgit2-sys-<version>/libgit2`.
+You can now {ref}`regenerate the orig-vendor tarball <rust-generating-the-orig-vendor-tarball>`, which should now include the upstream `libgit2` source in `vendor/libgit2-sys-<version>/libgit2`.
 
-After regenerating the orig tarball, get all the new `libgit2` files and overlay them on your working directory:
+To speed up that process slightly, copy in only the new `libgit2` files instead of re-filtering the entire `vendor` directory:
 
 ```none
-$ cd ..
-$ tar -xf rustc-<X.Y>_<X.Y.Z>+dfsg~<series>.orig.tar.xz
-$ cp -ra rustc-<X.Y.Z>-src/vendor/libgit2-sys-<version>/libgit2 rustc/vendor/libgit2-sys-<version>/
-$ cd -
+$ cp -ra ../rustc-<X.Y.Z>-src/vendor/libgit2-sys-*/ vendor/
+$ rm -rf ../rustc-<X.Y>_<version>.orig-vendor.tar.xz
+$ ./debian/rules vendor-tarball
+$ rm -rf vendor
+$ tar xf ../rustc-<X.Y>_<version>.orig-vendor.tar.xz
 ```
 
 Finally, you can add the vendored `libgit2` source to Git as well:
