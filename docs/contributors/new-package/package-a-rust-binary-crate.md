@@ -100,6 +100,7 @@ policy](https://rust-team.pages.debian.net/book/policy.html#package-naming). All
 Rust {term}`source package` names begin with `rust-`.
 
 
+(package-rust-binary-debcargo-toml)=
 ### `debian/debcargo.toml`
 
 `debian/debcargo.toml` is the configuration file that `ubucargo` passes to
@@ -111,6 +112,10 @@ available in the
 After making changes to `debcargo.toml`, run `ubucargo package` again to
 regenerate the packaging.
 
+Many of the settings in `debcargo.toml` can be used to shape how the
+`debian/control` file is generated, and this is preferred compared to manually
+editing `debian/control` after it is generated. Consult the
+{ref}`package-rust-binary-ubucargo-state` section for more information.
 
 ### `debian/cargo-checksum.json`
 
@@ -137,7 +142,7 @@ archive.
 :::{note}
 While *most* Rust packages in Ubuntu use library crate packages from the
 archive, not *all* of them do. Unique to Ubuntu, Rust packages in the
-{term}`main` {term}`component` must have their dependencies
+{term}`main` {term}`component` may have their dependencies
 {term}`vendored <vendored dependency>`. Consult the
 {ref}`Rust code in main <mir-rust>` article for more information on vendored
 dependencies.
@@ -178,7 +183,13 @@ X-Cargo-Crate: prettyhello
 X-Cargo-Crate-Version: 0.2.1
 ```
 
+Instead of editing `debian/control` directly, packaging changes should be made in
+{ref}`package-rust-binary-debcargo-toml` when possible for ease of maintenance.
+Consult the {ref}`package-rust-binary-ubucargo-state` section for more
+information.
 
+
+(package-rust-binary-ubucargo-state)=
 ### `debian/ubucargo-state.json`
 
 `debian/ubucargo-state.json` records digests of the files that `ubucargo` last
