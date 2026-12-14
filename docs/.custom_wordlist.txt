@@ -119,6 +119,7 @@ fakesync
 FFe
 FFmpeg
 Firefox
+FIXMEs
 Flatpak
 Fluster
 Foliate
@@ -357,6 +358,7 @@ triagers
 triaging
 txstatsd
 txt
+ubucargo
 ubuntu
 UIFe
 UIs
