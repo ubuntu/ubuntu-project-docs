@@ -223,6 +223,190 @@ The updated {ref}`changelog <debian-directory-changelog>` (and maybe an updated
 control file, in case {ref}`update-maintainer <debian-maintainer>` needs to be
 run) will be committed later (all separately). This simplifies a later rebase.
 
+
+(work-with-patches-using-git-buildpackage)=
+## Work with patches using git-buildpackage
+
+You can also use {command}`gbp pq` from {pkg}`git-buildpackage` to manage
+patches for a `3.0 (quilt)` source package. It imports the patch series into
+a Git patch-queue branch, with one commit per patch, and exports those commits
+back to {file}`debian/patches/`. This workflow can be used to prepare
+cherry-picked backports for a {ref}`standard SRU <howto-perform-standard-sru>`.
+
+Set up {ref}`Ubuntu development tools <how-to-set-up-for-ubuntu-development>`,
+including git-ubuntu, and install {pkg}`git-buildpackage` and {pkg}`devscripts`.
+Start with a clean working tree and substitute the placeholders below.
+
+
+### Create patch-queue commits with git-buildpackage
+
+Clone the source package and create a branch from the target series'
+unapplied development branch:
+
+```none
+$ git-ubuntu clone <package>
+$ cd <package>
+$ git switch -c <branch-name> pkg/ubuntu/<series>-devel
+```
+
+The series' development branch can include updates still in `-proposed`.
+Check that it is the appropriate base for your upload (see
+{ref}`how-to-handle-git-ubuntu-uploads`).
+
+Import the existing series into a patch-queue branch:
+
+```none
+$ gbp pq import
+```
+
+This switches to the patch-queue branch with the existing patches applied.
+To create a new patch, edit the upstream source files and commit the changes:
+
+```none
+$ git add <file-path>
+$ git commit
+```
+
+Alternatively, to backport an upstream commit, add and fetch its repository,
+then cherry-pick the commit:
+
+```none
+$ git remote add upstreamvcs <upstream-url>
+$ git fetch upstreamvcs
+$ git cherry-pick <upstream-commit>
+```
+
+Look for the upstream project in the `Homepage` field of
+{file}`debian/control` or in {file}`debian/copyright`, then find its source
+repository. The `Vcs-Git` and `Vcs-Browser` fields in {file}`debian/control`
+usually point to the packaging repository, not necessarily upstream.
+
+If there are conflicts, resolve them, stage the affected files and run
+{command}`git cherry-pick --continue`. Add the header described below before
+cherry-picking the next commit. Repeat in the required order.
+
+
+### The patchfile header with git-buildpackage
+
+The patch-queue commit message becomes the patch header. Amend the most recent
+commit to add appropriate {ref}`DEP-3 fields <dep-3-patch-file-headers>`:
+
+```none
+$ git commit --amend
+```
+
+For a backport, include the upstream origin and any relevant bug references.
+Preserve the upstream author and explain any changes needed for the backport.
+For example:
+
+```none
+Origin: backport, <URL-to-upstream-commit>
+Bug-Ubuntu: https://bugs.launchpad.net/bugs/<bug-number>
+
+Gbp-Pq: Name <patch-name>.patch
+```
+
+Include a `Gbp-Pq: Name <patch-name>.patch` line to choose the exported
+filename. Use a name that does not conflict with an existing patch.
+
+
+### Naming patches with git-buildpackage
+
+Follow the existing naming convention in {file}`debian/patches/`. As with
+Quilt patches, a filename containing the bug number and a short description
+can make the patch easier to find. The `Gbp-Pq: Topic` field described above
+can group related patches in a subdirectory.
+
+
+### Export patches and prepare the release
+
+Export the patch queue back to the packaging branch:
+
+```none
+$ gbp pq export
+```
+
+Inspect the exported changes with {command}`git status` and
+{command}`git diff`. Exporting can rewrite existing patches, and
+{command}`git diff` does not show untracked patches. Support for DEP-3 in
+{command}`gbp pq` is incomplete, so check the exported patch headers as well.
+To discard unrelated changes while keeping the new patch, first stage each
+new patch:
+
+```none
+$ git add debian/patches/<patch-name>.patch
+$ git restore debian/patches/
+```
+
+The restore command discards all unstaged changes under
+{file}`debian/patches/`. Edit {file}`debian/patches/series` to add any
+missing patches in the correct order, then stage and review the result:
+
+```none
+$ git add debian/patches/series
+$ git diff --cached
+$ git status
+```
+
+Commit the staged patch and series changes with a sign-off:
+
+```none
+$ git commit -s
+```
+
+In the first line of the commit message, describe the change and include the
+Launchpad bug reference, for example `(LP: #1234567)`. The `-s` option adds
+a `Signed-off-by` line.
+
+Generate changelog entries from the packaging branch's commit messages:
+
+```none
+$ gbp dch
+```
+
+If {command}`gbp dch` rejects the branch name, use
+{command}`gbp dch --ignore-branch` or configure the packaging branch in
+{file}`debian/gbp.conf`. Review {file}`debian/changelog`, including any
+entries for earlier commits, and correct the version, target series, bug
+references and formatting. See {ref}`write-the-changelog-entry` and the
+{ref}`upload requirements <reference-upload-requirements>`.
+
+Stage the changelog and commit the release:
+
+```none
+$ git add debian/changelog
+$ debcommit -r
+```
+
+{command}`debcommit -r` also creates a release tag. Check your package's
+workflow before creating or publishing that tag.
+
+
+### Review backports
+
+To compare a backport with its upstream commit, check out the merge proposal
+branch and switch to its patch queue:
+
+```none
+$ gbp pq switch
+```
+
+If there is no patch-queue branch yet, run {command}`gbp pq import` from the
+packaging branch. Fetch the upstream repository if the upstream commits are
+not available locally. Use {command}`git log` to identify each patch-queue
+commit, then compare it with its upstream commit:
+
+```none
+$ git range-diff <upstream-commit>^..<upstream-commit> \
+    <patch-queue-commit>^..<patch-queue-commit>
+```
+
+Review the differences for every backport. If range-diff shows a commit as
+removed and another as added instead of pairing them, inspect both commits
+individually. Switch back to the packaging branch with
+{command}`gbp pq switch` when finished.
+
 ## Further reading
 
 * [Debian wiki - Using Quilt](https://wiki.debian.org/UsingQuilt)
+* [Debian wiki - Using git-buildpackage](https://wiki.debian.org/PackagingWithGit)
