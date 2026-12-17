@@ -95,6 +95,7 @@ Special review processes and quality safeguards for adding updates to published 
 :maxdepth: 1
 
 /SRU/stable-release-updates
+security-updates
 /MIR/main-inclusion-review
 ubuntu-on-github
 ```
