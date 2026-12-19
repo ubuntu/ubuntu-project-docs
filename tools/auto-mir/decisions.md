@@ -5823,3 +5823,66 @@ Catalog validation clean for both roles.
     `openssh-gssapi]`, fails closed headless listing both candidates).
     `make lint`'s ruff binary was unavailable in the dev container — the
     reviewer must run `make lint` before merging.
+
+## 2026-11-26 — Rust vendoring policy softening and dependency metadata (issue 872)
+
+- Promotion: yes
+- Context: [ubuntu-project-docs#872](https://github.com/ubuntu/ubuntu-project-docs/issues/872)
+  requested that Rust code in main no longer *must* vendor its dependencies:
+  prefer Ubuntu Rust packages, with vendoring accepted when the unpackaged
+  dependency set cannot be packaged in the time available. The Ubuntu Rust
+  toolchain team's common library set also means the first package of a kind
+  should not have to own and MIR the whole dependency tree. Review feedback on
+  [PR #915](https://github.com/ubuntu/ubuntu-project-docs/pull/915) established
+  the tracking model: `Cargo.lock` can describe upstream rather than the
+  archive-selected dependency versions, `dh-cargo` may regenerate it during a
+  build, and library crates commonly have no lockfile. Packaged and vendored
+  dependencies therefore need their respective package metadata instead of a
+  lockfile requirement.
+- Decision:
+  - Go and Rust share one sourcing stance in the tagged reviewer clause
+    `RULE[review-go-rust-dep-sourcing]`: prefer archive library packages,
+    including the Rust toolchain team's common libraries, and accept vendoring
+    with documented reasoning and security approval. The Go-specific
+    `go.sum` requirement and the golang static-build history remain separate
+    and unchanged.
+  - Rust dependency tracking is split by source. Packaged crate dependencies
+    are represented in `Built-Using` and `Static-Built-Using`; vendored crate
+    dependencies are represented in `XS-Vendored-Sources-Rust`; mixed packages
+    use both. `Cargo.lock` is not required MIR dependency-tracking metadata
+    and remains only a language-classification signal.
+  - `dh-cargo` is recommended because it populates and validates the metadata,
+    but custom builds are permitted when they populate the applicable fields
+    accurately. ESL-9 consequently leaves a soft custom-build review note
+    instead of rejecting every package without a dh-cargo trigger.
+  - ESL-10 removes the lockfile blocker. Detected Rust vendor trees require
+    XS-Vendored-Sources-Rust, while unexpected entries in either binary field
+    remain required failures. Vendor directories count as Rust only when they
+    contain Cargo.toml manifests, so a Go vendor tree cannot trigger an XS
+    requirement. Metadata collection failure produces unknown rather than a
+    false pass, and field presence is never described as independent proof
+    that every crate version is correct.
+  - ESL-3 evaluates every Built-Using/Static-Built-Using entry independently
+    so an expected Go/Rust entry cannot mask an unrelated embedded source.
+    Reporter item REP-MAINT-007 applies the same XS presence rule and offers
+    packaged, vendored, and mixed outcomes. REP-MAINT-004 tracks vendored Rust
+    through XS rather than an installed Cargo.lock, while REP-MAINT-008
+    continues to surface both binary fields without treating empty fields as
+    proof of a broken source-only crate package.
+  - `packaging-source` exposes the source-level XS field and uses it as a
+    declared Rust detection signal, allowing custom vendored builds to be
+    recognized without recursive Cargo.lock discovery. The MIR guide and Rust
+    packaging FAQ explain the same model, including that no vendor path is
+    mandatory and upstream vendored tarballs need not be repacked merely to
+    relocate crates.
+- Consequences:
+  - Rust library crates without Cargo.lock can pass both roles, packaged and
+    vendored dependencies have truthful template outcomes, and custom builds
+    are assessed by their metadata rather than by dh-cargo presence alone.
+    The checks enforce facts available in the evidence and leave metadata
+    correctness confirmation to the standard build helpers and human review.
+  - Validation from `tools/auto-mir`: 1134 tests pass and 1 is skipped; only
+    the five pre-existing `test_prf_10_*` / `test_prf_11_*` failures remain,
+    unchanged from clean HEAD and outside this policy work. Both template
+    goldens are regenerated, strict rendering succeeds, and `make -C docs
+    html` completes warning-free.

@@ -81,6 +81,14 @@ def vendor_dir_markers(packaging: dict) -> tuple[str, ...]:
     return tuple(f"/{name}/" for name in sorted(names))
 
 
+def _normalized_path(raw_path: str) -> str:
+    """Normalize a source-tree path for prefix and marker comparisons."""
+    normalized = str(raw_path or "").lower().replace("\\", "/")
+    if normalized.startswith("./"):
+        normalized = normalized[1:]
+    return normalized if normalized.startswith("/") else f"/{normalized}"
+
+
 def iter_non_vendor_paths(packaging: dict):
     """Yield normalized source-tree file paths, excluding vendored trees.
 
@@ -95,13 +103,10 @@ def iter_non_vendor_paths(packaging: dict):
         raw_path = str(entry.get("path", "") or "")
         if not raw_path:
             continue
-        normalized = raw_path.lower().replace("\\", "/")
-        if normalized.startswith("./"):
-            normalized = normalized[1:]
-        marked = normalized if normalized.startswith("/") else f"/{normalized}"
-        if "/.git/" in marked:
+        normalized = _normalized_path(raw_path)
+        if "/.git/" in normalized:
             continue
-        if any(marker in marked for marker in vendor_dir_markers(packaging)):
+        if any(marker in normalized for marker in vendor_dir_markers(packaging)):
             continue
         yield normalized
 
@@ -135,6 +140,27 @@ def go_tree_hint_paths(packaging: dict) -> list[str]:
 def rust_tree_hint_paths(packaging: dict) -> list[str]:
     """Source-tree paths hinting at Rust (own .rs files, Cargo.toml)."""
     return _tree_hint_paths(packaging, (".rs",), ("cargo.toml",))
+
+
+def rust_vendored_dirs(packaging: dict) -> list[str]:
+    """Return shipped vendor directories that contain Rust crate manifests.
+
+    Vendor directory names alone are language-agnostic: a Go/Rust hybrid may
+    have a Go ``vendor/`` tree as well as Rust crates. Requiring a Cargo.toml
+    below the directory identifies the Rust case without demanding a
+    particular vendor path or treating every vendored directory as Rust.
+    """
+    paths = [
+        _normalized_path(entry.get("path", ""))
+        for entry in packaging.get("file_listing", [])
+        if entry.get("path")
+    ]
+    result = []
+    for directory in packaging.get("shipped_vendored_dirs", []) or []:
+        prefix = _normalized_path(directory).rstrip("/") + "/"
+        if any(path.startswith(prefix) and path.endswith("/cargo.toml") for path in paths):
+            result.append(str(directory))
+    return sorted(result)
 
 
 def _is_python_package(packaging: dict) -> bool:
@@ -187,8 +213,10 @@ def detect_language_signals(packaging: dict) -> dict:
     """Detect Go/Rust/Python signals from packaging evidence, tiered.
 
     Declared signals are authoritative packaging statements: buildsystem
-    declarations in debian/rules, build-dependency sequences in
-    debian/control, and the ecosystem lockfiles (go.sum, Cargo.lock).
+    declarations in debian/rules, build-dependency sequences and
+    XS-Vendored-Sources-Rust in debian/control, and the ecosystem lockfiles
+    (go.sum, Cargo.lock). Lockfiles classify languages only; they are not
+    treated as authoritative dependency-version metadata.
     Tree hints are mere file-name evidence from the package's own
     (non-vendored, non-test) tree; a declared signal of one language
     outranks tree hints of another, so vendored test mocks of a foreign
@@ -214,6 +242,8 @@ def detect_language_signals(packaging: dict) -> dict:
     rust_declared: list[str] = []
     if packaging.get("cargo_lock_present"):
         rust_declared.append("Cargo.lock present")
+    if str(packaging.get("xs_vendored_sources_rust", "") or "").strip():
+        rust_declared.append("XS-Vendored-Sources-Rust present")
     if "--buildsystem cargo" in rules:
         rust_declared.append("--buildsystem cargo in debian/rules")
     if "dh_cargo" in rules:
@@ -270,8 +300,8 @@ def _is_rust_package(packaging: dict) -> bool:
     """Return True when the packaging evidence indicates a Rust package.
 
     Same declared-wins rule as ``_is_go_package``: declared Rust packaging
-    (buildsystem, Cargo.lock, dh-sequence-cargo) always classifies; tree
-    hints only when no go/python packaging is declared.
+    (buildsystem, Cargo.lock, dh-sequence-cargo, XS-Vendored-Sources-Rust)
+    always classifies; tree hints only when no go/python packaging is declared.
     """
     signals = detect_language_signals(packaging)
     if signals["rust"]["declared_evidence"]:

@@ -12,6 +12,7 @@ from utils.language_detection import (  # noqa: E402
     derive_vendor_dir_names,
     go_tree_hint_paths,
     rust_tree_hint_paths,
+    rust_vendored_dirs,
 )
 
 
@@ -99,3 +100,27 @@ def test_go_tree_hints_still_active_without_other_declaration():
         "file_listing": [{"path": "./cmd/tool/main.go", "size": 10}],
     }
     assert _is_go_package(packaging) is True
+
+
+def test_xs_vendored_sources_is_a_declared_rust_signal():
+    """Custom vendored builds need no lockfile or standard buildsystem."""
+    packaging = {
+        "debian_rules": "dh $@",
+        "debian_control": "Source: example\n",
+        "cargo_lock_present": False,
+        "xs_vendored_sources_rust": "crate-one@1.0, crate-two@2.0",
+        "file_listing": [],
+    }
+    assert _is_rust_package(packaging) is True
+
+
+def test_rust_vendored_dirs_require_crate_manifests():
+    """A Go vendor directory does not imply vendored Rust dependencies."""
+    packaging = {
+        "shipped_vendored_dirs": ["./vendor", "./rust-vendor"],
+        "file_listing": [
+            {"path": "./vendor/example/module.go", "size": 10},
+            {"path": "./rust-vendor/crate-one/Cargo.toml", "size": 10},
+        ],
+    }
+    assert rust_vendored_dirs(packaging) == ["./rust-vendor"]

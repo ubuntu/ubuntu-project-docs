@@ -527,9 +527,10 @@ Output fields:
 - `service_files` (list)
 - `apparmor_profiles` (list)
 - `built_using_entries` (list)
-- `cargo_lock_present` (bool)
+- `cargo_lock_present` (bool; language-detection evidence only, not dependency-version metadata)
 - `go_sum_present` (bool)
 - `vendored_dirs` (list)
+- `xs_vendored_sources_rust` (str; raw `CRATE@VERSION` list from `debian/control`)
 
 ### `dep-analysis`
 

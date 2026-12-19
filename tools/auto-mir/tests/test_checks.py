@@ -659,8 +659,8 @@ def test_esl_9_ok_via_dh_sequence_cargo():
     assert "dh-sequence-cargo" in result.message
 
 
-def test_esl_9_missing_dh_cargo_fails():
-    """Rust package without any cargo buildsystem declaration fails hard."""
+def test_esl_9_missing_dh_cargo_recommends_metadata_review():
+    """A custom Rust build is allowed, with metadata left for review."""
     ctx = _Ctx()
     ctx.evidence["adapters"]["packaging-source"] = {
         "status": "ok",
@@ -673,7 +673,8 @@ def test_esl_9_missing_dh_cargo_fails():
     result = checks.deterministic._check_esl_9(ctx, finding)
 
     assert result.status == "not-ok"
-    assert result.severity == "required"
+    assert result.severity == "recommended"
+    assert "custom build is allowed" in result.message
 
 
 def test_extract_build_hints_no_vendor_references():
@@ -1081,6 +1082,28 @@ def test_esl_3_unexpected_built_using():
     result = checks.deterministic._check_esl_3(ctx, finding)
     assert result.status == "not-ok"
     assert result.severity == "required"
+
+
+def test_esl_3_expected_rust_entry_does_not_mask_unexpected_static_entry():
+    """Each Built-Using/Static-Built-Using entry is judged independently."""
+    ctx = _Ctx()
+    ctx.evidence["adapters"]["deb-metadata"] = {
+        "status": "ok",
+        "deb_packages": [
+            {
+                "package": "mypkg",
+                "version": "1.0",
+                "built_using": ["rustc (= 1.80)"],
+                "static_built_using": ["libfoo (= 1.0)"],
+            },
+        ],
+    }
+    finding = _make_finding("ESL-3", mode="deterministic")
+    result = checks.deterministic._check_esl_3(ctx, finding)
+
+    assert result.status == "not-ok"
+    assert "libfoo" in result.message
+    assert "rustc" not in result.message
 
 
 def test_esl_3_missing_adapter():
@@ -3210,7 +3233,7 @@ def test_esl_9_rust_with_dh_cargo():
 
 
 def test_esl_9_rust_without_dh_cargo():
-    """Test ESL-9 when Rust package doesn't use dh_cargo."""
+    """Test ESL-9 leaves custom Rust builds as a recommendation."""
     ctx = _Ctx()
     ctx.evidence["adapters"]["packaging-source"] = {
         "status": "ok",
@@ -3223,7 +3246,104 @@ def test_esl_9_rust_without_dh_cargo():
     result = checks.deterministic._check_esl_9(ctx, finding)
 
     assert result.status == "not-ok"
+    assert result.severity == "recommended"
+
+
+def _rust_metadata_ctx(
+    *,
+    xs="",
+    vendored=False,
+    go_vendor=False,
+    deb_status="ok",
+    static_entries=None,
+):
+    """Build a Rust metadata-check context without requiring Cargo.lock."""
+    ctx = _Ctx()
+    file_listing = [{"path": "./src/main.rs", "size": 100}]
+    shipped_dirs = []
+    if vendored:
+        shipped_dirs.append("./rust-vendor")
+        file_listing.append({"path": "./rust-vendor/crate-one/Cargo.toml", "size": 10})
+    if go_vendor:
+        shipped_dirs.append("./vendor")
+        file_listing.append({"path": "./vendor/example/module.go", "size": 10})
+    ctx.evidence["adapters"]["packaging-source"] = {
+        "status": "ok",
+        "debian_rules": "%:\n\tdh $@ --buildsystem cargo\n",
+        "debian_control": "Source: rust-example\n",
+        "cargo_lock_present": False,
+        "go_sum_present": False,
+        "xs_vendored_sources_rust": xs,
+        "shipped_vendored_dirs": shipped_dirs,
+        "file_listing": file_listing,
+    }
+    ctx.evidence["adapters"]["deb-metadata"] = {
+        "status": deb_status,
+        "deb_packages": [
+            {
+                "package": "rust-example",
+                "version": "1.0",
+                "built_using": [],
+                "static_built_using": static_entries or [],
+            }
+        ],
+    }
+    return ctx
+
+
+def test_esl_10_library_crate_needs_no_lockfile_or_xs():
+    ctx = _rust_metadata_ctx()
+    finding = _make_finding("ESL-10", mode="deterministic")
+    result = checks.deterministic._check_esl_10(ctx, finding)
+
+    assert result.status == "ok"
+
+
+def test_esl_10_vendored_crates_require_xs_metadata():
+    ctx = _rust_metadata_ctx(vendored=True)
+    finding = _make_finding("ESL-10", mode="deterministic")
+    result = checks.deterministic._check_esl_10(ctx, finding)
+
+    assert result.status == "not-ok"
     assert result.severity == "required"
+    assert "XS-Vendored-Sources-Rust missing" in result.message
+
+
+def test_esl_10_mixed_packaged_and_vendored_metadata_passes():
+    ctx = _rust_metadata_ctx(
+        xs="crate-one@1.0",
+        vendored=True,
+        static_entries=["rust-serde (= 1.0)"],
+    )
+    finding = _make_finding("ESL-10", mode="deterministic")
+    result = checks.deterministic._check_esl_10(ctx, finding)
+
+    assert result.status == "ok"
+
+
+def test_esl_10_go_vendor_tree_does_not_require_rust_xs():
+    ctx = _rust_metadata_ctx(go_vendor=True)
+    finding = _make_finding("ESL-10", mode="deterministic")
+    result = checks.deterministic._check_esl_10(ctx, finding)
+
+    assert result.status == "ok"
+
+
+def test_esl_10_unexpected_static_built_using_entry_fails():
+    ctx = _rust_metadata_ctx(static_entries=["libfoo (= 1.0)"])
+    finding = _make_finding("ESL-10", mode="deterministic")
+    result = checks.deterministic._check_esl_10(ctx, finding)
+
+    assert result.status == "not-ok"
+    assert "libfoo" in result.message
+
+
+def test_esl_10_metadata_unavailable_is_unknown_not_success():
+    ctx = _rust_metadata_ctx(deb_status="error")
+    finding = _make_finding("ESL-10", mode="deterministic")
+    result = checks.deterministic._check_esl_10(ctx, finding)
+
+    assert result.status == "unknown"
 
 
 def test_prf_8_no_warnings():

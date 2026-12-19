@@ -38,6 +38,7 @@ from reporter.text_utils import (
 from reporter.wizard import TerminalWizard
 from utils import run_state
 from utils.deb_facts import built_using_entries
+from utils.language_detection import rust_vendored_dirs
 
 if TYPE_CHECKING:
     from auto_mir import RunContext
@@ -1220,34 +1221,52 @@ def _vendored_maintenance_docs(_item: dict, ctx: RunContext) -> Assessment:
 
 @reporter_evaluator("rust-vendoring")
 def _rust_vendoring(_item: dict, ctx: RunContext) -> Assessment:
-    """Judge whether a Rust package's vendored dependencies are reproducibly tracked.
+    """Check the metadata required for any vendored Rust dependencies.
 
-    Rust packages vendor their non-runtime (build-time) dependencies via the
-    supported cargo packaging path; a committed Cargo.lock is what makes those
-    versions reproducibly trackable and refreshable. Gated on
-    ``packaging-source.is_rust_package`` so this never fires for non-Rust
-    packages.
+    Packaged crate metadata is surfaced separately through the Built-Using
+    surface item. This item only makes a hard claim the evidence supports:
+    detected Rust vendor trees need XS-Vendored-Sources-Rust tracking. A
+    missing Cargo.lock is not an MIR problem, and field presence is not
+    described as independent validation of its crate/version contents.
     """
     data = _adapter(ctx, "packaging-source")
     if data.get("status") != "ok":
         return Assessment(unavailable_reason="Packaging source data was unavailable")
-    if not data.get("cargo_lock_present"):
+
+    vendored_dirs = rust_vendored_dirs(data)
+    xs_vendored = str(data.get("xs_vendored_sources_rust", "") or "").strip()
+    evidence_refs = [
+        "packaging-source:xs_vendored_sources_rust",
+        "packaging-source:shipped_vendored_dirs",
+        "packaging-source:file_listing",
+    ]
+    if vendored_dirs and not xs_vendored:
         return Assessment(
             statement=(
-                "This Rust package has no committed Cargo.lock, so vendored "
-                "dependency versions are not reproducibly tracked."
+                "Vendored Rust crates were detected "
+                f"({', '.join(vendored_dirs)}), but debian/control has no "
+                "XS-Vendored-Sources-Rust field."
             ),
-            evidence_refs=["packaging-source:cargo_lock_present"],
+            evidence_refs=evidence_refs,
             action=(
-                "A Cargo.lock file is expected for reproducible dependency tracking "
-                "and refresh documentation."
+                "Add an accurate XS-Vendored-Sources-Rust field for the vendored "
+                "crates; dh-cargo-vendored-sources can generate and validate it."
             ),
+        )
+    if xs_vendored:
+        return Assessment(
+            statement=(
+                "This Rust package tracks vendored crate dependencies in XS-Vendored-Sources-Rust."
+            ),
+            evidence_refs=evidence_refs,
         )
     return Assessment(
         statement=(
-            "This Rust package tracks its vendored dependencies via a committed Cargo.lock file."
+            "No vendored Rust crate tree was detected, so no "
+            "XS-Vendored-Sources-Rust field is required; packaged dependencies "
+            "are surfaced separately through Built-Using/Static-Built-Using."
         ),
-        evidence_refs=["packaging-source:cargo_lock_present"],
+        evidence_refs=evidence_refs,
     )
 
 
